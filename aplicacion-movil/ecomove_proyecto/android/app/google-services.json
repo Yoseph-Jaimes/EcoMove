@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "553797062410",
+    "project_id": "ecomove-b649f",
+    "storage_bucket": "ecomove-b649f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:553797062410:android:89d022cf71662ea0b9f4f3",
+        "android_client_info": {
+          "package_name": "com.example.ecomove_proyecto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFDEzJeuJ0fHRfsUm-L0ikSrwgi7kVPkQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:553797062410:android:2ee55f0290951481b9f4f3",
+        "android_client_info": {
+          "package_name": "com.example.proyectoecomove"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFDEzJeuJ0fHRfsUm-L0ikSrwgi7kVPkQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

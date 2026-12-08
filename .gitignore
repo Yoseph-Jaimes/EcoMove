@@ -1,0 +1,44 @@
+
+# Flutter
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/.pub-cache/
+**/build/
+**/android/.gradle/
+**/ios/Pods/
+
+# Excepción: conservar el APK de entrega
+!aplicacion-movil/ecomove_proyecto/apk/
+!aplicacion-movil/ecomove_proyecto/apk/app-release.apk
+
+# Frontend web
+**/node_modules/
+**/dist/
+**/build/
+**/.env
+**/.env.*
+
+# Spring Boot
+**/target/
+**/.gradle/
+
+# Visual Studio Code e IDE
+**/.vscode/
+**/.idea/
+**/*.iml
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Credenciales privadas
+**/serviceAccountKey.json
+**/.env
+**/.env.*
+**/application-secrets.properties

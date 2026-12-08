@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoMove - Panel Administrador</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; transition: background-color 0.3s, color 0.3s; }
+        body { background-color: #f4f6f9; display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar { width: 260px; background: white; border-right: 1px solid #e0e0e0; display: flex; flex-direction: column; padding: 25px 0; position: fixed; height: 100vh; z-index: 100; }
+        .sidebar-logo { padding: 0 25px 30px 25px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f0f0f0; margin-bottom: 20px; }
+        .sidebar-logo i { font-size: 2rem; color: #4CAF50; }
+        .sidebar-logo h2 { font-size: 1.4rem; color: #333; }
+        .sidebar-logo span { color: #4CAF50; }
+        .sidebar-menu { list-style: none; flex-grow: 1; }
+        .sidebar-menu li { padding: 14px 25px; display: flex; align-items: center; gap: 15px; color: #666; font-size: 0.95rem; cursor: pointer; border-left: 3px solid transparent; }
+        .sidebar-menu li:hover { background: #f9f9f9; color: #333; }
+        .sidebar-menu li.active { background: #e8f5e9; color: #4CAF50; border-left-color: #4CAF50; font-weight: 600; }
+        .sidebar-menu li i { width: 20px; text-align: center; font-size: 1.1rem; }
+        .sidebar-menu li.logout { color: #dc3545; margin-top: auto; }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: 260px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        .top-header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e0e0e0; }
+        .header-left h1 { font-size: 1.3rem; color: #333; }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .btn-theme { background: none; border: none; font-size: 1.3rem; color: #666; cursor: pointer; }
+
+        /* DASHBOARD BODY */
+        .dashboard-body { padding: 30px; flex: 1; }
+        .seccion { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .seccion.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* BANNER Y ESTADISTICAS */
+        .bienvenida-banner { background: linear-gradient(135deg, #4CAF50, #81C784); border-radius: 16px; padding: 25px 30px; color: white; margin-bottom: 30px; display: flex; align-items: center; gap: 20px; }
+        .bienvenida-banner i { font-size: 3rem; opacity: 0.8; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #e0e0e0; }
+        .stat-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; margin: 0 auto 15px; }
+        .stat-icon.blue { background: #e3f2fd; color: #1e88e5; }
+        .stat-icon.orange { background: #fff3e0; color: #f57c00; }
+        .stat-icon.purple { background: #f3e5f5; color: #8e24aa; }
+        .stat-icon.teal { background: #e0f2f1; color: #00897b; }
+        .stat-number { font-size: 2rem; font-weight: bold; color: #333; margin-bottom: 5px; }
+
+        /* PESTAÑAS DE GESTIÓN */
+        .gestion-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #e0e0e0; padding-bottom: 10px; flex-wrap: wrap; }
+        .tabs { display: flex; gap: 20px; }
+        .tab { padding: 8px 15px; cursor: pointer; color: #666; font-weight: 500; border-bottom: 2px solid transparent; }
+        .tab.active { color: #4CAF50; border-bottom-color: #4CAF50; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* TARJETAS DE LISTAS */
+        .card-item { background: white; border: 1px solid #e0e0e0; border-radius: 12px; padding: 20px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .item-info h4 { color: #333; margin-bottom: 5px; font-size: 1.1rem; }
+        .item-info p { color: #888; font-size: 0.9rem; margin-bottom: 3px; }
+        .highlight { color: #4CAF50; font-weight: bold; }
+        .btn-aprobar { background: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-rechazar { background: #ffebee; color: #dc3545; border: 1px solid #ffcdd2; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+        /* PERFIL */
+        .perfil-header-card { background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%); border-radius: 20px; padding: 40px 30px; color: white; display: flex; align-items: center; gap: 30px; margin-bottom: 30px; box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3); }
+        .perfil-avatar-grande { width: 120px; height: 120px; border-radius: 50%; background: white; color: #4CAF50; display: flex; justify-content: center; align-items: center; font-size: 4rem; font-weight: bold; }
+        .perfil-header-info h2 { font-size: 2rem; margin-bottom: 5px; }
+        .perfil-header-info .role-badge { background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px; display: inline-block; font-size: 0.9rem; font-weight: bold; margin-bottom: 10px; }
+        .perfil-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .perfil-card { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e0e0e0; }
+        .perfil-card h3 { font-size: 1.2rem; color: #333; margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .perfil-card h3 i { color: #4CAF50; }
+        .info-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px dashed #eee; }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: #888; font-size: 0.95rem; display: flex; align-items: center; gap: 10px; }
+        .info-label i { color: #4CAF50; width: 20px; text-align: center; }
+        .info-value { font-weight: 600; color: #333; font-size: 1rem; text-align: right; }
+        .btn-outline { background: transparent; border: 2px solid #4CAF50; color: #4CAF50; padding: 10px 20px; border-radius: 10px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 15px; }
+        .btn-outline:hover { background: #e8f5e9; }
+
+        /* CONFIGURACIÓN */
+        .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .config-card { background: white; border-radius: 16px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e0e0e0; }
+        .config-card h2 { font-size: 1.4rem; color: #333; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; }
+        .config-card h2 i { color: #4CAF50; background: #e8f5e9; padding: 10px; border-radius: 10px; }
+        .config-item { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #f0f0f0; }
+        .config-item:last-child { border-bottom: none; }
+        .config-info h4 { color: #333; margin-bottom: 5px; font-size: 1.05rem; }
+        .config-info p { color: #888; font-size: 0.9rem; }
+
+        /* Controles de Configuración */
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #4CAF50; }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        .btn-config { background: #f0f0f0; color: #333; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-config:hover { background: #e0e0e0; }
+
+        .btn-danger { background: #ffebee; color: #dc3545; border: 1px solid #ffcdd2; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 15px; transition: 0.2s; }
+        .btn-danger:hover { background: #ffcdd2; }
+
+        /* MODO OSCURO */
+        body.dark-mode { background-color: #121212; }
+        body.dark-mode .sidebar, body.dark-mode .top-header, body.dark-mode .stat-card, body.dark-mode .card-item, body.dark-mode .perfil-card, body.dark-mode .config-card { background-color: #1e1e1e; border-color: #333; }
+        body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4, body.dark-mode strong, body.dark-mode .stat-number, body.dark-mode .info-value { color: white; }
+        body.dark-mode .sidebar-menu li { color: #ccc; }
+        body.dark-mode .sidebar-menu li:hover { background: #2d2d2d; }
+        body.dark-mode .sidebar-menu li.active { background: #1b3a1d; }
+        body.dark-mode .btn-theme { color: #ffb300; }
+        body.dark-mode .info-row { border-color: #333; }
+        body.dark-mode .perfil-card h3 { border-color: #333; }
+        body.dark-mode .btn-outline:hover { background: #1b3a1d; }
+        body.dark-mode .config-item { border-color: #333; }
+        body.dark-mode .btn-config { background: #333; color: white; }
+        body.dark-mode .btn-config:hover { background: #444; }
+
+        @media (max-width: 900px) {
+            .perfil-grid, .config-grid { grid-template-columns: 1fr; }
+            .perfil-header-card { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fas fa-leaf"></i>
+            <h2>Eco<span>Move</span></h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li id="menu-dashboard" class="active" onclick="cambiarSeccion('dashboard', this)"><i class="fas fa-tachometer-alt"></i> <span>Panel Admin</span></li>
+            <li id="menu-perfil" onclick="cambiarSeccion('perfil', this)"><i class="fas fa-user"></i> <span>Mi Perfil</span></li>
+            <li id="menu-config" onclick="cambiarSeccion('configuracion', this)"><i class="fas fa-cog"></i> <span>Configuración</span></li>
+            <li class="logout" onclick="cerrarSesion()"><i class="fas fa-sign-out-alt"></i> <span>Cerrar Sesión</span></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-left"><h1 id="header-title">Panel de Administración</h1></div>
+            <div class="header-right">
+                <button class="btn-theme" onclick="toggleDarkMode()" title="Cambiar tema">
+                    <i class="fas fa-moon" id="icon-theme"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="dashboard-body">
+
+            <!-- SECCIÓN 1: DASHBOARD -->
+            <div id="seccion-dashboard" class="seccion active">
+                <div class="bienvenida-banner">
+                    <i class="fas fa-user-shield"></i>
+                    <div>
+                        <h2>¡Bienvenido, Administrador!</h2>
+                        <p>Desde aquí gestionas usuarios, empresas y vehículos</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-users"></i></div><div class="stat-number" id="total-usuarios">0</div><p>Usuarios</p></div>
+                    <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-building"></i></div><div class="stat-number" id="total-empresas">0</div><p>Empresas</p></div>
+                    <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-motorcycle"></i></div><div class="stat-number" id="total-vehiculos">0</div><p>Vehículos</p></div>
+                    <div class="stat-card"><div class="stat-icon teal"><i class="fas fa-clock"></i></div><div class="stat-number" id="total-alquileres">0</div><p>Alquileres</p></div>
+                </div>
+
+                <div class="gestion-header">
+                    <h3><i class="fas fa-list-alt"></i> Gestión de la plataforma</h3>
+                    <div class="tabs">
+                        <div class="tab active" onclick="cambiarTab('solicitudes', event)">Solicitudes</div>
+                        <div class="tab" onclick="cambiarTab('empresas', event)">Empresas</div>
+                        <div class="tab" onclick="cambiarTab('vehiculos', event)">Vehículos</div>
+                    </div>
+                </div>
+
+                <div id="tab-solicitudes" class="tab-content active"><div id="lista-solicitudes">Cargando...</div></div>
+                <div id="tab-empresas" class="tab-content"><div id="lista-empresas">Cargando...</div></div>
+                <div id="tab-vehiculos" class="tab-content"><div id="lista-vehiculos">Cargando...</div></div>
+            </div>
+
+            <!-- SECCIÓN 2: MI PERFIL -->
+            <div id="seccion-perfil" class="seccion">
+                <div class="perfil-header-card">
+                    <div class="perfil-avatar-grande">A</div>
+                    <div class="perfil-header-info">
+                        <h2>Administrador EcoMove</h2>
+                        <div class="role-badge"><i class="fas fa-shield-alt"></i> Super Administrador</div>
+                        <p><i class="fas fa-envelope"></i> admin@ecomove.com</p>
+                    </div>
+                </div>
+
+                <div class="perfil-grid">
+                    <div class="perfil-card">
+                        <h3><i class="fas fa-id-card"></i> Información Personal</h3>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-user"></i> Nombre</span>
+                            <span class="info-value">Administrador Principal</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-envelope"></i> Correo</span>
+                            <span class="info-value">admin@ecomove.com</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-phone"></i> Teléfono</span>
+                            <span class="info-value">+57 300 123 4567</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-map-marker-alt"></i> Ciudad</span>
+                            <span class="info-value">Bucaramanga, Colombia</span>
+                        </div>
+                    </div>
+
+                    <div class="perfil-card">
+                        <h3><i class="fas fa-shield-alt"></i> Seguridad y Cuenta</h3>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-key"></i> Contraseña</span>
+                            <span class="info-value">••••••••</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-calendar-check"></i> Fecha de registro</span>
+                            <span class="info-value">Enero de 2024</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-clock"></i> Último acceso</span>
+                            <span class="info-value">Hoy, 08:00 AM</span>
+                        </div>
+                        <button class="btn-outline" onclick="cambiarSeccion('configuracion', document.getElementById('menu-config'))">
+                            <i class="fas fa-edit"></i> Editar Seguridad
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 3: CONFIGURACIÓN -->
+            <div id="seccion-configuracion" class="seccion">
+                <div class="config-grid">
+                    <div class="config-card">
+                        <h2><i class="fas fa-sliders-h"></i> Preferencias</h2>
+                        <div class="config-item">
+                            <div class="config-info">
+                                <h4>Modo Oscuro</h4>
+                                <p>Cambia la apariencia visual del panel.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="switch-dark" onchange="toggleDarkMode()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-item">
+                            <div class="config-info">
+                                <h4>Notificaciones por Correo</h4>
+                                <p>Recibe alertas de nuevas solicitudes.</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+                        <div class="config-item">
+                            <div class="config-info">
+                                <h4>Notificaciones Push</h4>
+                                <p>Alertas en tiempo real en el navegador.</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+                        <div class="config-item">
+                            <div class="config-info">
+                                <h4>Idioma del Panel</h4>
+                                <p>Selecciona tu idioma preferido.</p>
+                            </div>
+                            <select class="btn-config" style="padding: 10px; outline: none; cursor: pointer;">
+                                <option>Español (Colombia)</option>
+                                <option>English (US)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="config-card">
+                        <h2><i class="fas fa-shield-alt"></i> Seguridad</h2>
+                        <div class="config-item">
+                            <div class="config-info">
+                                <h4>Contraseña</h4>
+                                <p>Última actualización hace 3 meses.</p>
+                            </div>
+                            <button class="btn-config" onclick="alert('Simulación: Abrir modal para cambiar contraseña')">Cambiar</button>
+                        </div>
+                        <div class="config-item">
+                            <div class="config-info">
+                                <h4>Autenticación de Dos Pasos</h4>
+                                <p>Añade una capa extra de seguridad.</p>
+                            </div>
+                            <button class="btn-config" style="border: 1px solid #4CAF50; color: #4CAF50; background: transparent;" onclick="alert('Simulación: Configurar 2FA')">Configurar</button>
+                        </div>
+                        <div class="config-item">
+                            <div class="config-info">
+                                <h4>Sesiones Activas</h4>
+                                <p>Cierra sesión en otros dispositivos.</p>
+                            </div>
+                            <button class="btn-config" onclick="alert('Simulación: Cerrando sesiones remotas')">Cerrar</button>
+                        </div>
+                        <div style="margin-top: 30px;">
+                            <button class="btn-danger" onclick="alert('Simulación: Cuenta eliminada')">
+                                <i class="fas fa-trash-alt"></i> Eliminar Cuenta de Administrador
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL PARA VER DOCUMENTOS -->
+    <div id="modal-documentos" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center; padding: 20px;">
+        <div style="background:white; padding:30px; border-radius:15px; width:100%; max-width:800px; text-align:center; position:relative; max-height: 90vh; overflow-y: auto;">
+            <h2 style="margin-bottom:20px; color:#333;">Documentos de la Empresa</h2>
+            <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <h4 style="margin-bottom:10px; color:#555;"><i class="fas fa-id-card"></i> Identidad</h4>
+                    <div id="doc-identidad" style="width:100%; height:400px; background:#f0f0f0; display:flex; justify-content:center; align-items:center; border-radius:10px; border: 2px dashed #ccc; overflow: hidden;">
+                        <p style="color:#888;">Cargando documento...</p>
+                    </div>
+                </div>
+                <div style="flex: 1; min-width: 300px;">
+                    <h4 style="margin-bottom:10px; color:#555;"><i class="fas fa-file-contract"></i> Cámara de Comercio</h4>
+                    <div id="doc-camara" style="width:100%; height:400px; background:#f0f0f0; display:flex; justify-content:center; align-items:center; border-radius:10px; border: 2px dashed #ccc; overflow: hidden;">
+                        <p style="color:#888;">Cargando documento...</p>
+                    </div>
+                </div>
+            </div>
+            <button onclick="document.getElementById('modal-documentos').style.display='none'" style="margin-top: 25px; background:#dc3545; color:white; border:none; padding:12px 30px; border-radius:10px; font-weight:bold; cursor:pointer; font-size: 1rem;">Cerrar Visor</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, apiFetch } from '../js/api.js';
+        import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+        // ---- Exponer funciones al HTML (onclick) ----
+        window.cambiarSeccion = (id, element) => {
+            document.querySelectorAll('.seccion').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.sidebar-menu li').forEach(m => m.classList.remove('active'));
+            document.getElementById(`seccion-${id}`).classList.add('active');
+            if (element) element.classList.add('active');
+            const titles = { 'dashboard': 'Panel de Administración', 'perfil': 'Mi Perfil', 'configuracion': 'Configuración' };
+            document.getElementById('header-title').innerText = titles[id];
+        };
+
+        window.cambiarTab = (tabId, event) => {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            if (event) event.target.classList.add('active');
+        };
+
+        window.toggleDarkMode = () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            const icon = document.getElementById('icon-theme');
+            if (isDark) {
+                icon.classList.replace('fa-moon', 'fa-sun');
+                document.getElementById('switch-dark').checked = true;
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
+                document.getElementById('switch-dark').checked = false;
+            }
+        };
+
+        window.cerrarSesion = async () => {
+            if (confirm('¿Cerrar sesión?')) {
+                await signOut(auth);
+                localStorage.removeItem('usuarioLogueado');
+                window.location.href = 'index.html';
+            }
+        };
+
+        window.procesarSolicitud = async (id, accion) => {
+            if (!confirm(`¿Estás seguro de ${accion} esta solicitud?`)) return;
+            try {
+                await apiFetch(`/api/admin/solicitudes/${id}/${accion}`, { method: 'POST' });
+                alert(`✅ Solicitud ${accion === 'aprobar' ? 'aprobada' : 'rechazada'}.`);
+                cargarTodo();
+            } catch (error) {
+                alert(`❌ Error: ${error.message}`);
+            }
+        };
+
+        // 🔥 FUNCIÓN CORREGIDA PARA MOSTRAR IMÁGENES REALES
+        window.abrirModalDocumentos = (base64Identidad, base64Camara) => {
+    const modal = document.getElementById('modal-documentos');
+    const contIdentidad = document.getElementById('doc-identidad');
+    const contCamara = document.getElementById('doc-camara');
+
+    // Función que decide cómo pintar el archivo
+    const renderDoc = (base64) => {
+        if (!base64 || !base64.startsWith('data:')) {
+            return `<p style="color:#888; text-align:center; padding: 20px;">No se subió ningún documento válido.</p>`;
+        }
+
+        // Detectar el tipo MIME (data:image/png;base64, ... o data:application/pdf;base64, ...)
+        const mimeType = base64.split(';')[0].split(':')[1];
+
+        // Si es imagen, la mostramos directamente
+        if (mimeType.startsWith('image/')) {
+            return `<img src="${base64}" style="width: 100%; height: 100%; object-fit: contain;">`;
+        }
+        
+        // Si es PDF, lo mostramos en un iframe
+        if (mimeType === 'application/pdf') {
+            return `<iframe src="${base64}" style="width: 100%; height: 100%; border: none;"></iframe>`;
+        }
+
+        // Si es cualquier otro archivo (Word, Excel, etc.), mostramos un botón de descarga
+        return `
+            <div style="text-align:center; padding: 20px; display:flex; flex-direction:column; justify-content:center; height:100%;">
+                <i class="fas fa-file" style="font-size: 5rem; color: #4CAF50; margin-bottom: 20px;"></i>
+                <p style="color:#333; font-weight:bold; margin-bottom: 15px;">Archivo adjunto</p>
+                <a href="${base64}" download="documento" style="background: #4CAF50; color: white; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; display: inline-block;">
+                    <i class="fas fa-download"></i> Descargar Archivo
+                </a>
+            </div>
+        `;
+    };
+
+    contIdentidad.innerHTML = renderDoc(base64Identidad);
+    contCamara.innerHTML = renderDoc(base64Camara);
+    
+    modal.style.display = 'flex';
+        };
+
+        // ---- Verificar sesión ----
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            cargarTodo();
+        });
+
+        // ---- Cargar datos desde el backend ----
+        async function cargarTodo() {
+            try {
+                // Solicitudes pendientes
+                const resSol = await apiFetch('/api/admin/solicitudes?estado=pendiente');
+                const solicitudes = await resSol.json();
+                const contSol = document.getElementById('lista-solicitudes');
+                contSol.innerHTML = solicitudes.length === 0
+                    ? '<p style="color:gray; padding: 20px;">No hay solicitudes pendientes</p>'
+                    : '';
+                solicitudes.forEach(sol => {
+                    contSol.innerHTML += `
+                        <div class="card-item">
+                            <div class="item-info">
+                                <h4>${sol.nombre_empresa || sol.nombre || 'Sin nombre'} <span class="highlight">NIT: ${sol.nit || 'N/A'}</span></h4>
+                                <p><i class="fas fa-envelope"></i> ${sol.email || '-'}</p>
+                                <p><i class="fas fa-phone"></i> ${sol.telefono || '-'}</p>
+                                <button onclick="abrirModalDocumentos('${sol.documento_identidad || ''}', '${sol.camara_comercio || ''}')" style="margin-top: 10px; background: #e3f2fd; color: #1e88e5; border: 1px solid #90caf9; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; display: inline-flex; align-items: center; gap: 8px;">
+                                    <i class="fas fa-eye"></i> Ver Documentos
+                                </button>
+                            </div>
+                            <div style="display:flex; gap:10px;">
+                                <button class="btn-aprobar" onclick="procesarSolicitud('${sol.id}', 'aprobar')">Aprobar</button>
+                                <button class="btn-rechazar" onclick="procesarSolicitud('${sol.id}', 'rechazar')">Rechazar</button>
+                            </div>
+                        </div>`;
+                });
+
+                // Empresas activas
+                try {
+                    const resEmp = await apiFetch('/api/admin/empresas');
+                    const empresas = await resEmp.json();
+                    document.getElementById('total-empresas').innerText = empresas.length;
+                    const contEmp = document.getElementById('lista-empresas');
+                    contEmp.innerHTML = empresas.length === 0
+                        ? '<p style="color:gray; padding: 20px;">No hay empresas activas</p>'
+                        : '';
+                    empresas.forEach(emp => {
+                        contEmp.innerHTML += `
+                            <div class="card-item">
+                                <div class="item-info">
+                                    <h4>${emp.nombre || 'Empresa'} <span class="highlight">NIT: ${emp.nit || 'N/A'}</span></h4>
+                                    <p><i class="fas fa-envelope"></i> ${emp.email || '-'}</p>
+                                </div>
+                                <span class="highlight" style="background:#e8f5e9; padding: 5px 10px; border-radius: 15px;">Activa</span>
+                            </div>`;
+                    });
+                } catch (e) { console.warn("No se pudieron cargar empresas:", e); }
+
+                // Vehículos
+                try {
+                    const resVeh = await apiFetch('/api/admin/vehiculos');
+                    const vehiculos = await resVeh.json();
+                    document.getElementById('total-vehiculos').innerText = vehiculos.length;
+                    const contVeh = document.getElementById('lista-vehiculos');
+                    contVeh.innerHTML = vehiculos.length === 0
+                        ? '<p style="color:gray; padding: 20px;">No hay vehículos registrados</p>'
+                        : '';
+                    vehiculos.forEach(veh => {
+                        contVeh.innerHTML += `
+                            <div class="card-item">
+                                <div class="item-info">
+                                    <h4>${veh.nombre}</h4>
+                                    <p>Precio: $${veh.precio_minuto || 0}/min</p>
+                                </div>
+                                <span class="highlight" style="background:#e8f5e9; padding: 5px 10px; border-radius: 15px;">${veh.disponibles || 0} disp.</span>
+                            </div>`;
+                    });
+                } catch (e) { console.warn("No se pudieron cargar vehículos:", e); }
+
+            } catch (error) {
+                console.error("Error cargando datos:", error);
+                document.getElementById('lista-solicitudes').innerHTML =
+                    `<p style="color:red; padding: 20px;">Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

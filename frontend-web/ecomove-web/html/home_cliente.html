@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoMove - Panel de Cliente</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyByf-vdH-PWvBOo1SfIkI1l_dELYQjBrWA&callback=initMap" async defer></script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f4f6f9; display: flex; min-height: 100vh; transition: background-color 0.3s; }
+
+        /* SIDEBAR */
+        .sidebar { width: 260px; background: white; border-right: 1px solid #e0e0e0; display: flex; flex-direction: column; padding: 25px 0; position: fixed; height: 100vh; z-index: 100; transition: 0.3s; }
+        .sidebar-logo { padding: 0 25px 30px 25px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f0f0f0; margin-bottom: 20px; }
+        .sidebar-logo i { font-size: 2rem; color: #4CAF50; }
+        .sidebar-logo h2 { font-size: 1.4rem; color: #333; transition: 0.3s; }
+        .sidebar-logo span { color: #4CAF50; }
+        .sidebar-menu { list-style: none; flex-grow: 1; }
+        .sidebar-menu li { padding: 14px 25px; display: flex; align-items: center; gap: 15px; color: #666; font-size: 0.95rem; cursor: pointer; transition: 0.2s; border-left: 3px solid transparent; }
+        .sidebar-menu li:hover { background: #f9f9f9; color: #333; }
+        .sidebar-menu li.active { background: #e8f5e9; color: #4CAF50; border-left-color: #4CAF50; font-weight: 600; }
+        .sidebar-menu li i { width: 20px; text-align: center; font-size: 1.1rem; }
+        .sidebar-menu li.logout { color: #dc3545; margin-top: auto; }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: 260px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        .top-header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e0e0e0; box-shadow: 0 2px 4px rgba(0,0,0,0.03); transition: 0.3s; }
+        .header-left h1 { font-size: 1.3rem; color: #333; transition: 0.3s; }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .btn-theme { background: none; border: none; font-size: 1.3rem; color: #666; cursor: pointer; transition: 0.2s; }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 42px; height: 42px; border-radius: 50%; background: #4CAF50; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 1.1rem; }
+        .user-details small { display: block; color: #888; font-size: 0.75rem; }
+        .user-details strong { color: #333; font-size: 0.9rem; transition: 0.3s; }
+
+        /* CONTENIDO DINÁMICO */
+        .content-area { padding: 25px 30px; flex: 1; display: flex; flex-direction: column; }
+        .seccion { display: none; animation: fadeIn 0.3s ease-in-out; width: 100%; justify-content: center; }
+        .seccion.active { display: flex; flex-direction: column; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* BUSCADOR */
+        .search-container { position: relative; margin-bottom: 20px; }
+        .search-container i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #4CAF50; font-size: 1.1rem; }
+        .search-box { width: 100%; padding: 13px 15px 13px 45px; border: 1px solid #ddd; border-radius: 10px; font-size: 0.95rem; color: #333; outline: none; transition: 0.3s; background: white; }
+        .search-box:focus { border-color: #4CAF50; box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1); }
+
+        /* VISTAS GENERALES */
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 25px; }
+        .vehiculos-grid { display: flex; flex-direction: column; gap: 15px; overflow-y: auto; max-height: calc(100vh - 250px); padding-right: 5px; }
+        .vehiculo-card { background: white; border: 1px solid #e0e0e0; border-radius: 14px; padding: 18px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: 0.3s; }
+        .vehiculo-card:hover { box-shadow: 0 4px 15px rgba(0,0,0,0.08); transform: translateY(-2px); }
+        .btn-ver { background-color: #4CAF50; color: white; border: none; padding: 12px 30px; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .mapa-section { background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; flex-direction: column; transition: 0.3s; height: calc(100vh - 150px); }
+        #map { flex: 1; width: 100%; background: #eee; }
+
+        /* HISTORIAL */
+        .historial-card { background: white; border-radius: 14px; padding: 20px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #e0e0e0; }
+        .badge-estado { padding: 4px 10px; border-radius: 15px; font-size: 0.75rem; font-weight: bold; display: inline-block; margin-top: 5px; }
+        
+        /* MODALES */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 3000; justify-content: center; align-items: center; }
+        .modal-box { background: white; border-radius: 20px; width: 90%; max-width: 450px; padding: 30px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); position: relative; }
+        .modal-box .input-group { text-align: left; margin-bottom: 15px; }
+        .modal-box label { font-size: 0.9rem; color: #666; display: block; margin-bottom: 5px; }
+        .modal-box .input-edit { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; outline: none; }
+        .modal-box .input-edit:focus { border-color: #4CAF50; }
+        .modal-btn-group { display: flex; gap: 10px; margin-top: 20px; }
+
+        /* PERFIL */
+        .dashboard-perfil { display: grid; grid-template-columns: 300px 1fr; gap: 30px; background: white; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); padding: 40px; }
+        .perfil-sidebar { text-align: center; border-right: 1px solid #eee; padding-right: 30px; }
+        .perfil-sidebar .avatar { width: 120px; height: 120px; border-radius: 50%; background: #4CAF50; color: white; display: flex; justify-content: center; align-items: center; font-size: 4rem; font-weight: bold; margin: 0 auto 20px; }
+        .perfil-main h3 { color: #333; margin-bottom: 20px; border-bottom: 2px solid #4CAF50; display: inline-block; padding-bottom: 5px; }
+        .perfil-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .perfil-item { background: #f9f9f9; padding: 20px; border-radius: 10px; border: 1px solid #eee; }
+        .perfil-item label { display: block; color: #888; font-size: 0.85rem; margin-bottom: 5px; text-transform: uppercase; }
+        .perfil-item strong { color: #333; font-size: 1.1rem; }
+
+        /* CONFIGURACIÓN */
+        .config-grid-completo { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .config-card { background: white; border-radius: 14px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #e0e0e0; }
+        .config-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f0f0f0; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #4CAF50; }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* MODO EMPRESA */
+        .empresa-form-container { background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 800px; margin: 0 auto; border: 1px solid #e0e0e0; }
+        .empresa-form-header { text-align: center; margin-bottom: 30px; }
+        .empresa-form-header i { font-size: 4rem; color: #4CAF50; margin-bottom: 15px; background: #e8f5e9; padding: 20px; border-radius: 50%; }
+        .input-group-empresa { position: relative; margin-bottom: 20px; }
+        .input-group-empresa i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #4CAF50; font-size: 1.1rem; }
+        .input-group-empresa input { width: 100%; padding: 15px 15px 15px 45px; border: 1px solid #ddd; border-radius: 10px; font-size: 0.95rem; outline: none; transition: 0.2s; background: #fafafa; }
+        .input-group-empresa input:focus { border-color: #4CAF50; background: white; }
+        .doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .doc-box { border: 2px dashed #ccc; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: 0.2s; background: #fafafa; }
+        .doc-box:hover { border-color: #4CAF50; background: #f0fdf4; }
+        .doc-box.success { border-color: #4CAF50; background: #e8f5e9; }
+        .doc-box i { font-size: 2rem; color: #4CAF50; margin-bottom: 10px; }
+
+        /* MODO OSCURO */
+        body.dark-mode { background-color: #121212; }
+        body.dark-mode .sidebar, body.dark-mode .top-header, body.dark-mode .vehiculo-card, body.dark-mode .mapa-section,
+        body.dark-mode .modal-box, body.dark-mode .dashboard-perfil, body.dark-mode .empresa-form-container,
+        body.dark-mode .historial-card, body.dark-mode .config-card { background-color: #1e1e1e; border-color: #333; }
+        body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4,
+        body.dark-mode strong, body.dark-mode .perfil-item strong { color: #f0f0f0 !important; }
+        body.dark-mode .sidebar-menu li { color: #ccc; }
+        body.dark-mode .sidebar-menu li:hover { background-color: #2d2d2d; }
+        body.dark-mode .sidebar-menu li.active { background-color: #1b3a1d; color: #81C784; }
+        body.dark-mode .perfil-item { background: #2d2d2d; border-color: #444; }
+        body.dark-mode .input-group input, body.dark-mode .modal-box .input-edit, body.dark-mode .input-group-empresa input { background: #2d2d2d; border-color: #444; color: white; }
+        body.dark-mode .doc-box { background: #2d2d2d; border-color: #444; }
+        body.dark-mode .search-box { background: #2d2d2d; border-color: #444; color: white; }
+        body.dark-mode .config-item { border-color: #333; }
+        body.dark-mode .slider { background-color: #555; }
+        body.dark-mode input:checked + .slider { background-color: #4CAF50; }
+
+        .vehiculo-img { width: 80px; height: 80px; border-radius: 12px; background: #e8f5e9; display: flex; justify-content: center; align-items: center; color: #4CAF50; font-size: 2.2rem; object-fit: cover; border: 1px solid #ddd; }
+        .vehiculo-detalles h3 { font-size: 1.15rem; color: #333; margin-bottom: 6px; transition: 0.3s; }
+        .vehiculo-detalles .precio { color: #666; font-size: 0.85rem; margin-bottom: 6px; }
+        .disponibilidad { color: #4CAF50; font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 5px; }
+        .disponibilidad.agotado { color: #dc3545; }
+        .btn-ver:hover { background-color: #43a047; }
+        .btn-ver:disabled { background-color: #ccc; cursor: not-allowed; }
+        .mapa-header { padding: 18px 20px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+        .mapa-header h3 { font-size: 1.05rem; color: #333; transition: 0.3s; }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid, .dashboard-perfil, .config-grid-completo { grid-template-columns: 1fr; }
+            .perfil-sidebar { border-right: none; border-bottom: 1px solid #eee; padding-right: 0; padding-bottom: 20px; }
+            .form-grid, .doc-grid, .form-pago { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fas fa-leaf"></i>
+            <h2>Eco<span>Move</span></h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li id="nav-inicio" class="active" onclick="cambiarSeccion('inicio', this)"><i class="fas fa-home"></i> <span>Inicio</span></li>
+            <li id="nav-historial" onclick="cambiarSeccion('historial', this)"><i class="fas fa-history"></i> <span>Historial</span></li>
+            <li id="nav-empresa" onclick="abrirModoEmpresa(this)"><i class="fas fa-briefcase"></i> <span>Ofrecer mis vehículos</span></li>
+            <li id="nav-panel-empresa" onclick="window.location.href='home_empresa.html'" style="display:none;"><i class="fas fa-building"></i> <span>Panel de Empresa</span></li>
+            <li id="nav-perfil" onclick="cambiarSeccion('perfil', this)"><i class="fas fa-user"></i> <span>Mi Perfil</span></li>
+            <li id="nav-config" onclick="cambiarSeccion('configuracion', this)"><i class="fas fa-cog"></i> <span>Configuración</span></li>
+            <li class="logout" onclick="cerrarSesion()"><i class="fas fa-sign-out-alt"></i> <span>Cerrar Sesión</span></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-left">
+                <h1>¡Hola, <span id="nombre-usuario">Usuario</span>! 👋</h1>
+            </div>
+            <div class="header-right">
+                <button class="btn-theme" onclick="toggleDarkMode()" title="Cambiar tema">
+                    <i class="fas fa-moon" id="icon-theme"></i>
+                </button>
+                <div class="user-info">
+                    <div class="user-avatar" id="avatar-inicial">U</div>
+                    <div class="user-details">
+                        <small>Bienvenido</small>
+                        <strong id="nombre-usuario-header">Usuario EcoMove</strong>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-area">
+            <!-- INICIO -->
+            <div id="seccion-inicio" class="seccion active">
+                <div class="dashboard-grid">
+                    <section>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+                            <h2 style="color:#333;">Vehículos cercanos</h2>
+                            <span id="contador-resultados" style="color:#888;">Cargando...</span>
+                        </div>
+                        <div class="search-container">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="search-box" id="buscador" placeholder="Buscar vehículo por nombre...">
+                        </div>
+                        <div class="vehiculos-grid" id="lista-vehiculos"></div>
+                    </section>
+                    <section class="mapa-section">
+                        <div style="padding:15px; border-bottom:1px solid #eee;"><h3 style="color:#333;">Mapa de ubicación</h3></div>
+                        <div id="map"></div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- HISTORIAL -->
+            <div id="seccion-historial" class="seccion">
+                <h2 style="color:#333; margin-bottom: 20px;">Historial de Alquileres</h2>
+                <div id="lista-historial"></div>
+            </div>
+
+            <!-- PERFIL -->
+            <div id="seccion-perfil" class="seccion">
+                <div class="dashboard-perfil">
+                    <div class="perfil-sidebar">
+                        <div class="avatar" id="perfil-avatar">U</div>
+                        <h2 id="perfil-nombre">Usuario</h2>
+                        <p>Rol: <span id="perfil-rol" style="color: #4CAF50; font-weight: bold;">CLIENTE</span></p>
+                        <button style="background: #4CAF50; color: white; border: none; padding: 12px 25px; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 20px; width: 100%;" onclick="abrirModalEditar()">
+                            <i class="fas fa-edit"></i> Editar Datos
+                        </button>
+                    </div>
+                    <div class="perfil-main">
+                        <h3>Información Personal</h3>
+                        <div class="perfil-grid">
+                            <div class="perfil-item"><label><i class="fas fa-envelope"></i> Correo</label><strong id="perfil-email">correo@ejemplo.com</strong></div>
+                            <div class="perfil-item"><label><i class="fas fa-id-card"></i> Identificación</label><strong id="perfil-identificacion">123456789</strong></div>
+                            <div class="perfil-item"><label><i class="fas fa-phone"></i> Celular</label><strong id="perfil-celular">3001234567</strong></div>
+                            <div class="perfil-item"><label><i class="fas fa-home"></i> Dirección</label><strong id="perfil-direccion">Calle 123 #45-67</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONFIGURACIÓN -->
+            <div id="seccion-configuracion" class="seccion">
+                <h2 style="color:#333; margin-bottom: 20px;">Configuración de la Cuenta</h2>
+                <div class="config-grid-completo">
+                    <div class="config-card">
+                        <h3 style="color:#333; margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px;">Preferencias</h3>
+                        <div class="config-item">
+                            <div><h4 style="color:#333; margin-bottom: 5px;">Modo Oscuro</h4><p style="color:#888; font-size: 0.9rem;">Cambia la apariencia visual.</p></div>
+                            <label class="switch"><input type="checkbox" id="switch-dark" onchange="toggleDarkMode()"><span class="slider"></span></label>
+                        </div>
+                        <div class="config-item" style="border-bottom: none;">
+                            <div><h4 style="color:#333; margin-bottom: 5px;">Idioma</h4><p style="color:#888; font-size: 0.9rem;">Selecciona tu idioma.</p></div>
+                            <select style="padding: 8px 15px; border-radius: 8px; border: 1px solid #ddd; outline: none; background: #f9f9f9;">
+                                <option>Español</option><option>English</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="config-card">
+                        <h3 style="color:#333; margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px;">Seguridad</h3>
+                        <div class="config-item">
+                            <div><h4 style="color:#333; margin-bottom: 5px;">Contraseña</h4><p style="color:#888; font-size: 0.9rem;">Actualiza tu clave de acceso.</p></div>
+                            <button onclick="alert('Próximamente')" style="background: #f0f0f0; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer;">Cambiar</button>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <button onclick="cerrarSesion()" style="background: #ffebee; color: #dc3545; border: 1px solid #ffcdd2; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%;">Cerrar Sesión</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODO EMPRESA -->
+            <div id="seccion-empresa" class="seccion">
+                <div class="empresa-form-container">
+                    <div class="empresa-form-header">
+                        <i class="fas fa-briefcase"></i>
+                        <h2>Conviértete en Arrendador</h2>
+                        <p style="color:#888;">Registra tu empresa y comienza a alquilar tus vehículos en EcoMove.</p>
+                    </div>
+                    <form id="form-empresa">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div class="input-group-empresa"><i class="fas fa-building"></i><input type="text" id="empresa-nombre" placeholder="Nombre de la empresa" required></div>
+                            <div class="input-group-empresa"><i class="fas fa-hashtag"></i><input type="text" id="empresa-nit" placeholder="NIT" required></div>
+                            <div class="input-group-empresa"><i class="fas fa-envelope"></i><input type="email" id="empresa-email" placeholder="Correo electrónico" required></div>
+                            <div class="input-group-empresa"><i class="fas fa-phone"></i><input type="tel" id="empresa-telefono" placeholder="Teléfono" required></div>
+                        </div>
+                        <div class="input-group-empresa"><i class="fas fa-map-marker-alt"></i><input type="text" id="empresa-direccion" placeholder="Dirección" required></div>
+                        
+                        <h3 style="color:#333; margin: 30px 0 15px 0; font-size: 1.1rem;">Documentos requeridos</h3>
+                        <div class="doc-grid">
+                            <div class="doc-box" id="box-identidad" onclick="document.getElementById('file-identidad').click()">
+                                <i class="fas fa-id-card"></i><p style="color:#666; font-size: 0.9rem;">Documento de Identidad</p>
+                                <div class="file-name" id="name-identidad" style="display:none; color:#4CAF50; font-weight:bold; margin-top:5px;"></div>
+                                <input type="file" id="file-identidad" onchange="actualizarArchivo(this, 'identidad')" style="display: none;">
+                            </div>
+                            <div class="doc-box" id="box-camara" onclick="document.getElementById('file-camara').click()">
+                                <i class="fas fa-file-contract"></i><p style="color:#666; font-size: 0.9rem;">Cámara de Comercio</p>
+                                <div class="file-name" id="name-camara" style="display:none; color:#4CAF50; font-weight:bold; margin-top:5px;"></div>
+                                <input type="file" id="file-camara" onchange="actualizarArchivo(this, 'camara')" style="display: none;">
+                            </div>
+                        </div>
+                        <button type="submit" style="background: #4CAF50; color: white; border: none; width: 100%; padding: 18px; border-radius: 12px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 20px;">Enviar Solicitud</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- MODAL EDITAR PERFIL -->
+            <div class="modal-overlay" id="modal-editar-perfil">
+                <div class="modal-box" style="text-align: left;">
+                    <h3 style="text-align: center; color: #333; margin-bottom: 20px;">Editar Datos Personales</h3>
+                    <div class="input-group"><label>Nombre Completo</label><input type="text" class="input-edit" id="edit-nombre"></div>
+                    <div class="input-group"><label>Celular</label><input type="text" class="input-edit" id="edit-celular"></div>
+                    <div class="input-group"><label>Dirección</label><input type="text" class="input-edit" id="edit-direccion"></div>
+                    <div class="modal-btn-group">
+                        <button class="btn-modal" style="background: #ccc; color: #333; border:none; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer; width:100%;" onclick="document.getElementById('modal-editar-perfil').style.display='none'">Cancelar</button>
+                        <button class="btn-modal" style="background: #4CAF50; color:white; border:none; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer; width:100%;" onclick="guardarEdicionPerfil()">Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { auth, db } from '../js/api.js';
+        import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+        import { collection, query, where, getDocs, addDoc, doc, getDoc, setDoc, updateDoc, Timestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+        let usuarioActual = null;
+        let miEmpresaId = null;
+        let archivoIdentidadBase64 = null;
+        let archivoCamaraBase64 = null;
+
+        window.initMap = function() {
+            const mapDiv = document.getElementById('map');
+            if (!mapDiv) return;
+            const ubicacionDefecto = { lat: 7.1049, lng: -73.1239 };
+            window.map = new google.maps.Map(mapDiv, { center: ubicacionDefecto, zoom: 15, mapTypeControl: false, streetViewControl: false });
+            let marker = new google.maps.Marker({ position: ubicacionDefecto, map: window.map, title: 'Buscando...', icon: 'http://maps.google.com/mapfiles/ms/icons/grey-dot.png' });
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const posReal = { lat: position.coords.latitude, lng: position.coords.longitude };
+                        window.map.setCenter(posReal);
+                        marker.setPosition(posReal);
+                        marker.setTitle('Estás aquí');
+                        marker.setIcon('http://maps.google.com/mapfiles/ms/icons/green-dot.png');
+                    },
+                    (error) => console.warn("Error GPS:", error.message),
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                );
+            }
+        };
+        if (window.google && window.google.maps) { setTimeout(window.initMap, 500); }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.href = 'index.html'; return; }
+            const sesion = JSON.parse(localStorage.getItem('usuarioLogueado') || '{}');
+            usuarioActual = sesion;
+            
+            document.getElementById('nombre-usuario').textContent = sesion.nombre || user.email;
+            document.getElementById('nombre-usuario-header').textContent = sesion.nombre || user.email;
+            document.getElementById('avatar-inicial').textContent = (sesion.nombre || 'U').charAt(0).toUpperCase();
+
+            const rol = (usuarioActual.rol || 'cliente').toUpperCase();
+            const menuEmpresa = document.getElementById('nav-empresa');
+            const menuPanelEmpresa = document.getElementById('nav-panel-empresa');
+
+            if (rol === 'EMPRESA') {
+                menuEmpresa.style.display = 'none';
+                menuPanelEmpresa.style.display = 'flex';
+                try {
+                    const res = await fetch('http://localhost:8081/api/empresa/perfil', { headers: { 'Authorization': `Bearer ${await user.getIdToken()}` } });
+                    if (res.ok) { miEmpresaId = (await res.json()).id; }
+                } catch (e) { console.error(e); }
+            } else {
+                menuEmpresa.style.display = 'flex';
+                menuPanelEmpresa.style.display = 'none';
+            }
+            cargarVehiculos();
+        });
+
+        window.cambiarSeccion = (id, element) => {
+            document.querySelectorAll('.seccion').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.sidebar-menu li').forEach(m => m.classList.remove('active'));
+            document.getElementById(`seccion-${id}`).classList.add('active');
+            if (element) element.classList.add('active');
+            if (id === 'perfil') cargarDatosPerfil();
+            if (id === 'historial') cargarHistorial();
+        };
+
+        async function cargarVehiculos() {
+            const listaHTML = document.getElementById('lista-vehiculos');
+            const contador = document.getElementById('contador-resultados');
+            try {
+                const q = query(collection(db, 'vehiculos_empresa'), where('estado', '==', 'disponible'));
+                const snap = await getDocs(q);
+                const vehiculos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                contador.textContent = `${vehiculos.length} resultados`;
+                listaHTML.innerHTML = '';
+
+                if (vehiculos.length === 0) {
+                    listaHTML.innerHTML = `<p style="color: #888; text-align: center; padding: 20px;">No hay vehículos disponibles.</p>`;
+                    return;
+                }
+
+                vehiculos.forEach(v => {
+                    const esPropio = (miEmpresaId && v.empresa_id === miEmpresaId);
+                    const hayStock = (v.disponibles || 0) > 0;
+                    const imagenVehiculo = v.imagen || '';
+                    const imgHTML = imagenVehiculo
+                        ? `<img src="${imagenVehiculo}" alt="${v.nombre}" style="width: 80px; height: 80px; border-radius: 12px; object-fit: cover; background: #e8f5e9; border: 1px solid #ddd;">`
+                        : `<div class="vehiculo-img"><i class="fas fa-bicycle"></i></div>`;
+
+                    let etiquetaEmpresa = esPropio
+                        ? `<span style="font-size:11px; background:#e3f2fd; color:#1e88e5; padding:3px 8px; border-radius:4px; margin-left:8px; font-weight:bold;">Tuyo</span>`
+                        : `<span style="font-size:11px; background:#f5f5f5; color:#666; padding:3px 8px; border-radius:4px; margin-left:8px;">${v.nombre_empresa || 'Empresa'}</span>`;
+
+                    let botonHTML = esPropio
+                        ? `<button class="btn-ver" disabled style="background-color: #ccc; cursor: not-allowed;">Tu Vehículo</button>`
+                        : `<button class="btn-ver" ${!hayStock ? 'disabled' : ''} onclick="irAAlquilar('${v.id}')">Ver</button>`;
+
+                    const card = document.createElement('div');
+                    card.className = 'vehiculo-card';
+                    card.innerHTML = `
+                        <div class="vehiculo-info" style="display:flex; align-items:center; gap:18px;">
+                            ${imgHTML}
+                            <div class="vehiculo-detalles">
+                                <h3 style="margin-bottom:5px; display:flex; align-items:center; flex-wrap:wrap;">
+                                    ${v.nombre} ${etiquetaEmpresa}
+                                </h3>
+                                <div class="precio" style="color:#666; font-size:0.85rem;">$${v.precio_minuto} COP / min</div>
+                                <div class="${hayStock ? 'disponibilidad' : 'disponibilidad agotado'}" style="color:${hayStock ? '#4CAF50' : '#dc3545'}; font-size:0.85rem;">
+                                    <i class="fas ${hayStock ? 'fa-check-circle' : 'fa-times-circle'}"></i> Disponibles: ${v.disponibles || 0}
+                                </div>
+                            </div>
+                        </div>
+                        ${botonHTML}
+                    `;
+                    listaHTML.appendChild(card);
+                });
+            } catch (error) {
+                console.error(error);
+                listaHTML.innerHTML = `<p style="color: #dc3545; text-align: center; padding: 20px;">Error al conectar con Firestore.</p>`;
+                contador.textContent = "0 resultados";
+            }
+        }
+
+        // 🔥 HISTORIAL BLINDADO (Corrige el error de la fecha)
+        async function cargarHistorial() {
+            const contenedor = document.getElementById('lista-historial');
+            if (!usuarioActual) return;
+            contenedor.innerHTML = '<p style="color:#888;">Cargando historial...</p>';
+            
+            try {
+                const q = query(collection(db, 'reservas'), where('usuario_id', '==', auth.currentUser.uid));
+                const snap = await getDocs(q);
+                let reservas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                if (reservas.length === 0) {
+                    contenedor.innerHTML = '<p style="color:#888;">No tienes alquileres registrados aún.</p>';
+                    return;
+                }
+
+                // Función segura para convertir Timestamp o String
+                const parseFecha = (fechaRaw) => {
+                    if (!fechaRaw) return new Date();
+                    if (typeof fechaRaw.toDate === 'function') return fechaRaw.toDate(); 
+                    if (typeof fechaRaw === 'string') return new Date(fechaRaw);        
+                    if (typeof fechaRaw === 'object' && fechaRaw.seconds) return new Date(fechaRaw.seconds * 1000);
+                    return new Date();
+                };
+
+                const ahora = new Date();
+                for (const r of reservas) {
+                    if (r.estado === 'pendiente_desbloqueo' && r.fecha_hora_inicio) {
+                        const inicio = parseFecha(r.fecha_hora_inicio); 
+                        const difMinutos = (ahora - inicio) / 60000;
+                        
+                        if (difMinutos >= 10) {
+                            await updateDoc(doc(db, 'reservas', r.id), { estado: 'cancelada' });
+                            const vSnap = await getDoc(doc(db, 'vehiculos_empresa', r.vehiculo_id));
+                            if (vSnap.exists()) {
+                                await updateDoc(doc(db, 'vehiculos_empresa', r.vehiculo_id), {
+                                    disponibles: (vSnap.data().disponibles || 0) + 1
+                                });
+                            }
+                            r.estado = 'cancelada';
+                        }
+                    }
+                }
+
+                reservas.sort((a, b) => parseFecha(b.fecha_hora_inicio) - parseFecha(a.fecha_hora_inicio));
+                contenedor.innerHTML = '';
+
+                reservas.forEach(item => {
+                    let estadoColor = item.estado === 'completada' ? '#4CAF50' : 
+                                      item.estado === 'cancelada' ? '#dc3545' : 
+                                      item.estado === 'en_uso' ? '#2196F3' : '#f57c00';
+                    let estadoTexto = item.estado === 'completada' ? 'Completada' : 
+                                      item.estado === 'cancelada' ? 'Cancelada' : 
+                                      item.estado === 'en_uso' ? 'En Uso' : 'Pendiente';
+
+                    let botonCancelar = '';
+                    if (item.estado === 'pendiente_desbloqueo') {
+                        const inicio = parseFecha(item.fecha_hora_inicio);
+                        const difMinutos = (new Date() - inicio) / 60000;
+                        if (difMinutos < 10) {
+                            botonCancelar = `<button onclick="cancelarReservaManual('${item.id}', '${item.vehiculo_id}')" style="background:#ffebee; color:#dc3545; border: 1px solid #ffcdd2; padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; cursor: pointer; margin-top: 5px;">Cancelar</button>`;
+                        }
+                    }
+
+                    contenedor.innerHTML += `
+                        <div class="historial-card">
+                            <div>
+                                <h3 style="color:#333; margin-bottom: 5px;">${item.vehiculo_nombre || item.vehiculo_id || 'Vehículo'}</h3>
+                                <p style="color:#888; font-size: 0.9rem;">${item.fecha || '-'} - ${item.tiempo_minutos || 0} min</p>
+                                <span class="badge-estado" style="background:${estadoColor}22; color:${estadoColor};">${estadoTexto}</span>
+                                ${botonCancelar}
+                            </div>
+                            <div style="text-align: right;">
+                                <strong style="color:#4CAF50; font-size: 1.2rem;">$${(item.costo_total || 0).toLocaleString()}</strong>
+                            </div>
+                        </div>`;
+                });
+            } catch (error) {
+                console.error(error);
+                contenedor.innerHTML = `<p style="color:#dc3545;">Error al cargar historial: ${error.message}</p>`;
+            }
+        }
+
+        window.cancelarReservaManual = async (reservaId, vehiculoId) => {
+            if (!confirm('¿Estás seguro de cancelar esta reserva?')) return;
+            try {
+                await updateDoc(doc(db, 'reservas', reservaId), { estado: 'cancelada' });
+                const vSnap = await getDoc(doc(db, 'vehiculos_empresa', vehiculoId));
+                if (vSnap.exists()) {
+                    await updateDoc(doc(db, 'vehiculos_empresa', vehiculoId), {
+                        disponibles: (vSnap.data().disponibles || 0) + 1
+                    });
+                }
+                alert('✅ Reserva cancelada y stock devuelto.');
+                cargarHistorial();
+            } catch (e) {
+                alert('❌ Error: ' + e.message);
+            }
+        };
+
+        async function cargarDatosPerfil() {
+            if (!auth.currentUser) return;
+            try {
+                const snap = await getDoc(doc(db, 'usuarios', auth.currentUser.uid));
+                const u = snap.exists() ? snap.data() : {};
+                document.getElementById('perfil-nombre').textContent = u.nombre || '-';
+                document.getElementById('perfil-email').textContent = u.email || '-';
+                document.getElementById('perfil-identificacion').textContent = u.identificacion || '-';
+                document.getElementById('perfil-celular').textContent = u.telefono || '-';
+                document.getElementById('perfil-direccion').textContent = u.direccion || '-';
+                document.getElementById('perfil-rol').textContent = (u.rol || 'cliente').toUpperCase();
+                document.getElementById('perfil-avatar').textContent = (u.nombre || 'U').charAt(0).toUpperCase();
+                localStorage.setItem('usuarioLogueado', JSON.stringify({ ...usuarioActual, ...u }));
+            } catch (error) { console.error(error); }
+        }
+
+        window.abrirModalEditar = () => {
+            document.getElementById('edit-nombre').value = usuarioActual.nombre || '';
+            document.getElementById('edit-celular').value = usuarioActual.telefono || '';
+            document.getElementById('edit-direccion').value = usuarioActual.direccion || '';
+            document.getElementById('modal-editar-perfil').style.display = 'flex';
+        };
+
+        window.guardarEdicionPerfil = async () => {
+            const ref = doc(db, 'usuarios', auth.currentUser.uid);
+            const datos = {
+                nombre: document.getElementById('edit-nombre').value,
+                telefono: document.getElementById('edit-celular').value,
+                direccion: document.getElementById('edit-direccion').value
+            };
+            try {
+                await setDoc(ref, datos, { merge: true });
+                alert('✅ Perfil actualizado.');
+                document.getElementById('modal-editar-perfil').style.display = 'none';
+                cargarDatosPerfil();
+                document.getElementById('nombre-usuario').textContent = datos.nombre;
+                document.getElementById('nombre-usuario-header').textContent = datos.nombre;
+            } catch (e) { alert('❌ Error: ' + e.message); }
+        };
+
+        window.irAAlquilar = (id) => { window.location.href = `alquiler.html?id=${id}`; };
+
+        window.abrirModoEmpresa = (elementoMenu) => {
+            const rol = (usuarioActual.rol || 'cliente').toUpperCase();
+            if (rol === 'EMPRESA') { window.location.href = 'home_empresa.html'; return; }
+            cambiarSeccion('empresa', elementoMenu);
+        };
+
+        window.actualizarArchivo = (input, tipo) => {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64String = e.target.result;
+                    document.getElementById(`box-${tipo}`).style.borderColor = '#4CAF50';
+                    document.getElementById(`box-${tipo}`).style.background = '#e8f5e9';
+                    document.getElementById(`name-${tipo}`).style.display = 'block';
+                    document.getElementById(`name-${tipo}`).textContent = file.name;
+                    if (tipo === 'identidad') archivoIdentidadBase64 = base64String;
+                    if (tipo === 'camara') archivoCamaraBase64 = base64String;
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        document.getElementById('form-empresa').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!archivoIdentidadBase64 || !archivoCamaraBase64) { alert('⚠️ Debes subir ambos documentos.'); return; }
+            const solicitud = {
+                usuario_id: auth.currentUser.uid,
+                nombre_empresa: document.getElementById('empresa-nombre').value,
+                nit: document.getElementById('empresa-nit').value,
+                email: document.getElementById('empresa-email').value,
+                telefono: document.getElementById('empresa-telefono').value,
+                direccion: document.getElementById('empresa-direccion').value,
+                documento_identidad: archivoIdentidadBase64,
+                camara_comercio: archivoCamaraBase64,
+                estado: 'pendiente',
+                fecha_solicitud: new Date().toISOString()
+            };
+            try {
+                await addDoc(collection(db, 'solicitudes_empresa'), solicitud);
+                alert('✅ ¡Solicitud enviada!');
+                cambiarSeccion('inicio', document.getElementById('nav-inicio'));
+            } catch (error) { alert('❌ Error al enviar: ' + error.message); }
+        });
+
+        const body = document.body;
+        const iconTheme = document.getElementById('icon-theme');
+        if (localStorage.getItem('modoOscuro') === 'true') {
+            body.classList.add('dark-mode');
+            iconTheme.classList.replace('fa-moon', 'fa-sun');
+            document.getElementById('switch-dark').checked = true;
+        }
+        window.toggleDarkMode = () => {
+            body.classList.toggle('dark-mode');
+            const isDark = body.classList.contains('dark-mode');
+            localStorage.setItem('modoOscuro', isDark);
+            iconTheme.classList.replace(isDark ? 'fa-moon' : 'fa-sun', isDark ? 'fa-sun' : 'fa-moon');
+            document.getElementById('switch-dark').checked = isDark;
+        };
+
+        window.cerrarSesion = async () => {
+            if (confirm('¿Cerrar sesión?')) {
+                await signOut(auth);
+                localStorage.removeItem('usuarioLogueado');
+                window.location.href = 'index.html';
+            }
+        };
+    </script>
+</body>
+</html>

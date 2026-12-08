@@ -1,0 +1,91 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+body { background-color: #f4f6f9; display: flex; min-height: 100vh; transition: background-color 0.3s; }
+
+/* SIDEBAR */
+.sidebar { width: 260px; background: white; border-right: 1px solid #e0e0e0; display: flex; flex-direction: column; padding: 25px 0; position: fixed; height: 100vh; z-index: 100; transition: 0.3s; }
+.sidebar-logo { padding: 0 25px 30px 25px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f0f0f0; margin-bottom: 20px; }
+.sidebar-logo i { font-size: 2rem; color: #4CAF50; }
+.sidebar-logo h2 { font-size: 1.4rem; color: #333; transition: 0.3s; }
+.sidebar-logo span { color: #4CAF50; }
+.sidebar-menu { list-style: none; flex-grow: 1; }
+.sidebar-menu li { padding: 14px 25px; display: flex; align-items: center; gap: 15px; color: #666; font-size: 0.95rem; cursor: pointer; transition: 0.2s; border-left: 3px solid transparent; }
+.sidebar-menu li:hover { background: #f9f9f9; color: #333; }
+.sidebar-menu li.active { background: #e8f5e9; color: #4CAF50; border-left-color: #4CAF50; font-weight: 600; }
+.sidebar-menu li i { width: 20px; text-align: center; font-size: 1.1rem; }
+.sidebar-menu li.logout { color: #dc3545; margin-top: auto; }
+
+/* MAIN CONTENT */
+.main-content { margin-left: 260px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+.top-header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e0e0e0; box-shadow: 0 2px 4px rgba(0,0,0,0.03); transition: 0.3s; }
+.header-left h1 { font-size: 1.3rem; color: #333; transition: 0.3s; }
+.header-right { display: flex; align-items: center; gap: 20px; }
+.btn-theme { background: none; border: none; font-size: 1.3rem; color: #666; cursor: pointer; transition: 0.2s; }
+.user-info { display: flex; align-items: center; gap: 12px; }
+.user-avatar { width: 42px; height: 42px; border-radius: 50%; background: #4CAF50; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 1.1rem; }
+.user-details small { display: block; color: #888; font-size: 0.75rem; }
+.user-details strong { color: #333; font-size: 0.9rem; transition: 0.3s; }
+
+/* CONTENIDO */
+.content-area { padding: 25px 30px; flex: 1; }
+.dashboard-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 25px; }
+
+/* TARJETAS DE VEHÍCULOS */
+.vehiculos-section { display: flex; flex-direction: column; }
+.section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.section-title h2 { font-size: 1.2rem; color: #333; transition: 0.3s; }
+.section-title span { color: #888; font-size: 0.85rem; background: #f0f0f0; padding: 4px 12px; border-radius: 15px; }
+.search-box { width: 100%; padding: 13px 15px 13px 45px; border: 1px solid #ddd; border-radius: 10px; font-size: 0.95rem; color: #333; outline: none; margin-bottom: 20px; background: white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="%234CAF50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') no-repeat 15px center; transition: 0.3s; }
+.search-box:focus { border-color: #4CAF50; }
+.vehiculos-grid { display: flex; flex-direction: column; gap: 15px; overflow-y: auto; max-height: calc(100vh - 250px); padding-right: 5px; }
+.vehiculo-card { background: white; border: 1px solid #e0e0e0; border-radius: 14px; padding: 18px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: 0.3s; }
+.vehiculo-card:hover { box-shadow: 0 4px 15px rgba(0,0,0,0.08); transform: translateY(-2px); }
+.vehiculo-info { display: flex; align-items: center; gap: 18px; }
+.vehiculo-img { width: 80px; height: 80px; border-radius: 12px; background: #e8f5e9; display: flex; justify-content: center; align-items: center; color: #4CAF50; font-size: 2.2rem; }
+.vehiculo-detalles h3 { font-size: 1.15rem; color: #333; margin-bottom: 6px; transition: 0.3s; }
+.vehiculo-detalles .precio { color: #666; font-size: 0.85rem; margin-bottom: 6px; }
+.disponibilidad { color: #4CAF50; font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 5px; }
+.disponibilidad.agotado { color: #dc3545; }
+.btn-ver { background-color: #4CAF50; color: white; border: none; padding: 12px 30px; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 0.9rem; }
+.btn-ver:hover { background-color: #43a047; }
+.btn-ver:disabled { background-color: #ccc; cursor: not-allowed; }
+.btn-confirmar { background-color: #4CAF50; color: white; border: none; width: 100%; padding: 18px; border-radius: 12px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
+
+/* MAPA */
+.mapa-section { background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; flex-direction: column; transition: 0.3s; height: calc(100vh - 150px); }
+.mapa-header { padding: 18px 20px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+.mapa-header h3 { font-size: 1.05rem; color: #333; transition: 0.3s; }
+#map { flex: 1; width: 100%; background: #eee; }
+
+/* ESTILOS DE EMPRESA (ESTADÍSTICAS Y TARJETAS) */
+.empresa-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+.empresa-stat-card { background: white; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #e0e0e0; }
+.empresa-stat-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; margin: 0 auto 15px; }
+.empresa-stat-number { font-size: 2rem; font-weight: bold; color: #333; margin-bottom: 5px; }
+.empresa-vehiculo-card { background: white; border-radius: 12px; padding: 15px; display: flex; align-items: center; gap: 15px; margin-bottom: 15px; border: 1px solid #e0e0e0; }
+.empresa-vehiculo-img { width: 60px; height: 60px; border-radius: 10px; background: #e8f5e9; display: flex; justify-content: center; align-items: center; color: #4CAF50; font-size: 2rem; }
+.empresa-vehiculo-info { flex: 1; }
+.empresa-vehiculo-info h3 { font-size: 1.1rem; color: #333; margin-bottom: 5px; }
+.empresa-vehiculo-info .precio { color: #4CAF50; font-weight: bold; font-size: 0.9rem; }
+.empresa-vehiculo-actions { display: flex; gap: 10px; }
+.btn-icon { background: none; border: none; font-size: 1.2rem; cursor: pointer; transition: 0.2s; }
+.btn-edit { color: #2196F3; }
+.btn-delete { color: #f44336; }
+.tabs-container { display: flex; gap: 20px; border-bottom: 1px solid #ddd; margin-bottom: 20px; }
+.tab { padding: 10px 0; cursor: pointer; color: #888; font-weight: 500; border-bottom: 2px solid transparent; }
+.tab.active { color: #4CAF50; border-bottom-color: #4CAF50; font-weight: bold; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.bienvenida-banner { background: linear-gradient(135deg, #4CAF50, #81C784); border-radius: 16px; padding: 25px 30px; color: white; margin-bottom: 30px; display: flex; align-items: center; gap: 20px; }
+
+/* MODO OSCURO */
+body.dark-mode { background-color: #121212; }
+body.dark-mode .sidebar, body.dark-mode .top-header, body.dark-mode .vehiculo-card, body.dark-mode .mapa-section, 
+body.dark-mode .empresa-stat-card, body.dark-mode .empresa-vehiculo-card { background-color: #1e1e1e; border-color: #333; }
+body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode strong,
+body.dark-mode .vehiculo-detalles h3, body.dark-mode .empresa-stat-number, body.dark-mode .empresa-vehiculo-info h3 { color: #fff; }
+body.dark-mode .sidebar-menu li { color: #ccc; }
+body.dark-mode .sidebar-menu li:hover { background: #2d2d2d; }
+body.dark-mode .sidebar-menu li.active { background: #1b3a1d; }
+body.dark-mode .btn-theme { color: #ffb300; }
+body.dark-mode .search-box { background-color: #2d2d2d; border-color: #444; color: white; }
+body.dark-mode .empresa-vehiculo-img { background: #2d2d2d; }

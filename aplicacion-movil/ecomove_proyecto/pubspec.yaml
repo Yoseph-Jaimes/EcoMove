@@ -1,0 +1,57 @@
+name: ecomove_proyecto
+description: EcoMove - Alquiler de vehículos ecológicos
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  url_launcher: ^6.2.5
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  
+  # Firebase
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+  firebase_storage: ^14.1.0
+  
+  # UI y Mapas
+  google_maps_flutter: ^2.18.2
+  geolocator: ^14.1.2
+  geocoding: ^5.0.1
+  image_picker: ^1.0.4
+  qr_flutter: ^4.1.0
+  provider: ^6.1.1
+  shared_preferences: ^2.2.2
+  permission_handler: ^13.0.2
+  
+  # Escaner QR
+  mobile_scanner: ^7.5.0
+  
+  # Gráficas y Fechas
+  fl_chart: ^1.3.2
+  intl: ^0.20.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/imagen/
+
+# Configuración de los iconos
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/imagen/icono.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/imagen/icono.png"

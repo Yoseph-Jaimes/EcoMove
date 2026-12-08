@@ -1,0 +1,132 @@
+/* Barra superior */
+.app-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background-color: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.app-logo {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+}
+
+.back-btn, .header-icons span {
+    color: #2E7D32;
+    background: none;
+    border: none;
+    font-size: 24px;
+}
+
+.header-icons {
+    display: flex;
+    gap: 15px;
+}
+
+/* Contenido principal */
+.home-content {
+    padding: 0 15px 20px 15px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    background: white;
+    margin: 20px 0;
+    padding: 12px 15px;
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    border: 1px solid #ddd;
+}
+
+.search-bar span {
+    color: #2E7D32;
+    margin-right: 10px;
+}
+
+.search-bar input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-size: 16px;
+}
+
+.section-title {
+    margin-bottom: 15px;
+    font-size: 20px;
+    color: #333;
+}
+
+/* Tarjetas de vehículos */
+.vehicle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.vehicle-card {
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    border: 1px solid #eee;
+}
+
+.vehicle-img {
+    width: 65px;
+    height: 65px;
+    border-radius: 10px;
+    object-fit: cover;
+    background-color: #f0f0f0;
+}
+
+.vehicle-info {
+    flex-grow: 1;
+    margin-left: 15px;
+}
+
+.vehicle-info h3 {
+    font-size: 16px;
+    margin-bottom: 4px;
+    color: #333;
+}
+
+.vehicle-info .price {
+    font-size: 14px;
+    color: #2E7D32;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.vehicle-info .availability {
+    font-size: 12px;
+    color: #666;
+}
+
+.vehicle-btn {
+    background-color: #2E7D32;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.vehicle-btn:hover {
+    background-color: #1B5E20;
+}
+
+.vehicle-btn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}

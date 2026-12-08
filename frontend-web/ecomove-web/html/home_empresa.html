@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoMove - Panel de Empresa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f4f6f9; display: flex; min-height: 100vh; transition: background-color 0.3s; }
+
+        /* SIDEBAR */
+        .sidebar { width: 260px; background: white; border-right: 1px solid #e0e0e0; display: flex; flex-direction: column; padding: 25px 0; position: fixed; height: 100vh; z-index: 100; transition: 0.3s; }
+        .sidebar-logo { padding: 0 25px 30px 25px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f0f0f0; margin-bottom: 20px; }
+        .sidebar-logo i { font-size: 2rem; color: #4CAF50; }
+        .sidebar-logo h2 { font-size: 1.4rem; color: #333; transition: 0.3s; }
+        .sidebar-logo span { color: #4CAF50; }
+        .sidebar-menu { list-style: none; flex-grow: 1; }
+        .sidebar-menu li { padding: 14px 25px; display: flex; align-items: center; gap: 15px; color: #666; font-size: 0.95rem; cursor: pointer; transition: 0.2s; border-left: 3px solid transparent; }
+        .sidebar-menu li:hover { background: #f9f9f9; color: #333; }
+        .sidebar-menu li.active { background: #e8f5e9; color: #4CAF50; border-left-color: #4CAF50; font-weight: 600; }
+        .sidebar-menu li i { width: 20px; text-align: center; font-size: 1.1rem; }
+        .sidebar-menu li.logout { color: #dc3545; margin-top: auto; }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: 260px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        .top-header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e0e0e0; transition: 0.3s; }
+        .header-left h1 { font-size: 1.3rem; color: #333; transition: 0.3s; }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .btn-theme { background: none; border: none; font-size: 1.3rem; color: #666; cursor: pointer; transition: 0.2s; }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 42px; height: 42px; border-radius: 50%; background: #4CAF50; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 1.1rem; }
+        .user-details small { display: block; color: #888; font-size: 0.75rem; }
+        .user-details strong { color: #333; font-size: 0.9rem; transition: 0.3s; }
+
+        /* CONTENIDO */
+        .content-area { padding: 25px 30px; flex: 1; }
+        .seccion { display: none; animation: fadeIn 0.3s ease-in-out; width: 100%; }
+        .seccion.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* BANNER Y TARJETAS */
+        .bienvenida-banner { background: linear-gradient(135deg, #4CAF50, #81C784); border-radius: 16px; padding: 25px 30px; color: white; margin-bottom: 30px; display: flex; align-items: center; gap: 20px; }
+        .bienvenida-banner i { font-size: 3rem; opacity: 0.8; }
+        .card-container { background: white; border-radius: 12px; padding: 25px; margin-bottom: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #e0e0e0; }
+        .card-title { font-size: 1.1rem; color: #333; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .card-title i { color: #4CAF50; }
+
+        /* FORMULARIOS */
+        .form-row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 15px; }
+        .form-group { flex: 1; min-width: 200px; }
+        .form-group label { display: block; color: #666; font-size: 0.85rem; margin-bottom: 5px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; outline: none; font-size: 0.95rem; }
+        .form-group input:focus, .form-group select:focus { border-color: #4CAF50; }
+        
+        .btn { background: #4CAF50; color: white; border: none; padding: 12px 25px; border-radius: 8px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+        .btn:hover { background: #43a047; }
+        .btn-blue { background: #2196F3; }
+        .btn-blue:hover { background: #1976D2; }
+        .btn-red { background: #f44336; }
+        .btn-red:hover { background: #d32f2f; }
+
+        /* ESTADÍSTICAS */
+        .empresa-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+        .empresa-stat-card { background: white; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #e0e0e0; }
+        .empresa-stat-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; margin: 0 auto 15px; }
+        .empresa-stat-number { font-size: 2rem; font-weight: bold; color: #333; margin-bottom: 5px; }
+
+        /* LISTAS */
+        .list-item { background: white; border-radius: 12px; padding: 15px; display: flex; align-items: center; gap: 15px; margin-bottom: 15px; border: 1px solid #e0e0e0; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .list-item-icon { width: 50px; height: 50px; border-radius: 10px; background: #e8f5e9; display: flex; justify-content: center; align-items: center; color: #4CAF50; font-size: 1.5rem; overflow: hidden; }
+        .list-item-info { flex: 1; }
+        .list-item-info h4 { font-size: 1.05rem; color: #333; margin-bottom: 4px; }
+        .list-item-info p { color: #888; font-size: 0.85rem; }
+        .list-item-actions { display: flex; gap: 10px; }
+        .btn-icon { background: none; border: none; font-size: 1.2rem; cursor: pointer; transition: 0.2s; }
+        .btn-edit { color: #2196F3; }
+        .btn-delete { color: #f44336; }
+
+        /* MODAL */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 3000; justify-content: center; align-items: center; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: white; border-radius: 20px; width: 90%; max-width: 500px; padding: 30px; max-height: 90vh; overflow-y: auto; }
+        .modal-box h3 { color: #333; margin-bottom: 20px; text-align: center; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-cancel { background: #eee; color: #333; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; flex: 1; }
+        .btn-save { background: #4CAF50; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; flex: 1; }
+
+        /* PREVIEW IMAGEN */
+        .preview-img-container { width: 100%; height: 150px; border: 2px dashed #ccc; border-radius: 10px; display: flex; justify-content: center; align-items: center; cursor: pointer; margin-bottom: 15px; overflow: hidden; }
+        .preview-img-container img { width: 100%; height: 100%; object-fit: cover; display: none; }
+
+        /* MODO OSCURO */
+        body.dark-mode { background-color: #121212; }
+        body.dark-mode .sidebar, body.dark-mode .top-header, body.dark-mode .empresa-stat-card, body.dark-mode .list-item, body.dark-mode .modal-box, body.dark-mode .card-container { background-color: #1e1e1e; border-color: #333; }
+        body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4, body.dark-mode strong { color: #fff; }
+        body.dark-mode .sidebar-menu li { color: #ccc; }
+        body.dark-mode .sidebar-menu li:hover { background: #2d2d2d; }
+        body.dark-mode .sidebar-menu li.active { background: #1b3a1d; }
+        body.dark-mode .btn-theme { color: #ffb300; }
+        body.dark-mode .form-group input, body.dark-mode .form-group select { background: #2d2d2d; border-color: #444; color: white; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fas fa-leaf"></i>
+            <h2>Eco<span>Move</span></h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li id="nav-inicio" class="active" onclick="cambiarSeccion('inicio', this)"><i class="fas fa-home"></i> <span>Inicio</span></li>
+            <li id="nav-vehiculos" onclick="cambiarSeccion('vehiculos', this)"><i class="fas fa-bicycle"></i> <span>Mis Vehículos</span></li>
+            <li id="nav-sucursales" onclick="cambiarSeccion('sucursales', this)"><i class="fas fa-store"></i> <span>Mis Sucursales</span></li>
+            <li id="nav-reservas" onclick="cambiarSeccion('reservas', this)"><i class="fas fa-calendar-check"></i> <span>Reservas</span></li>
+            <li onclick="window.location.href='home_cliente.html'"><i class="fas fa-user"></i> <span>Modo Cliente</span></li>
+            <li class="logout" onclick="cerrarSesion()"><i class="fas fa-sign-out-alt"></i> <span>Cerrar Sesión</span></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-left">
+                <h1 id="header-title">Panel de Empresa</h1>
+            </div>
+            <div class="header-right">
+                <button class="btn-theme" onclick="toggleDarkMode()" title="Cambiar tema">
+                    <i class="fas fa-moon" id="icon-theme"></i>
+                </button>
+                <div class="user-info">
+                    <div class="user-avatar" id="avatar-inicial">E</div>
+                    <div class="user-details">
+                        <small>Empresa</small>
+                        <strong id="nombre-empresa">Cargando...</strong>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-area">
+            <!-- INICIO -->
+            <div id="seccion-inicio" class="seccion active">
+                <div class="bienvenida-banner">
+                    <i class="fas fa-building"></i>
+                    <div>
+                        <h2>¡Bienvenido, <span id="nombre-empresa-banner">Empresa</span>!</h2>
+                        <p>Administra tus vehículos y revisa el estado de tus reservas</p>
+                    </div>
+                </div>
+
+                <div class="card-container">
+                    <h3 class="card-title"><i class="fas fa-money-bill-wave"></i> Configuración de Tarifas</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tarifa Base (COP/min)</label>
+                            <input type="number" id="tarifa-base">
+                        </div>
+                        <div class="form-group">
+                            <label>Recargo por Hora Extra (%)</label>
+                            <input type="number" id="porcentaje-recargo">
+                        </div>
+                    </div>
+                    <button class="btn" onclick="guardarTarifas()"><i class="fas fa-save"></i> Guardar Tarifas</button>
+                </div>
+
+                <div class="empresa-stats">
+                    <div class="empresa-stat-card">
+                        <div class="empresa-stat-icon" style="background: #e3f2fd; color: #1e88e5;"><i class="fas fa-bicycle"></i></div>
+                        <div class="empresa-stat-number" id="emp-vehiculos">0</div>
+                        <p>Vehículos</p>
+                    </div>
+                    <div class="empresa-stat-card">
+                        <div class="empresa-stat-icon" style="background: #fff3e0; color: #f57c00;"><i class="fas fa-clock"></i></div>
+                        <div class="empresa-stat-number" id="emp-activos">0</div>
+                        <p>Reservas Activas</p>
+                    </div>
+                    <div class="empresa-stat-card">
+                        <div class="empresa-stat-icon" style="background: #e8f5e9; color: #4CAF50;"><i class="fas fa-dollar-sign"></i></div>
+                        <div class="empresa-stat-number" id="emp-ingresos">$0</div>
+                        <p>Ingresos Totales</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VEHÍCULOS -->
+            <div id="seccion-vehiculos" class="seccion">
+                <button class="btn" onclick="abrirModalAgregarVehiculo()" style="margin-bottom: 20px;">
+                    <i class="fas fa-plus"></i> Agregar Vehículo
+                </button>
+                <div id="lista-vehiculos-empresa"></div>
+            </div>
+
+            <!-- SUCURSALES -->
+            <div id="seccion-sucursales" class="seccion">
+                <button class="btn btn-blue" onclick="abrirModalAgregarSucursal()" style="margin-bottom: 20px;">
+                    <i class="fas fa-plus"></i> Agregar Sucursal
+                </button>
+                <div id="lista-sucursales"></div>
+            </div>
+
+            <!-- RESERVAS -->
+            <div id="seccion-reservas" class="seccion">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 style="color:#333;">Todas las Reservas</h3>
+                    <button class="btn btn-blue" onclick="abrirModalEscanear()">
+                        <i class="fas fa-qrcode"></i> Escanear QR de Cliente
+                    </button>
+                </div>
+                <div id="lista-reservas-empresa"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL AGREGAR VEHÍCULO -->
+    <div class="modal-overlay" id="modal-agregar-vehiculo">
+        <div class="modal-box">
+            <h3>Nuevo Vehículo</h3>
+            
+            <!-- 🔥 SELECTOR DE IMAGEN -->
+            <div class="preview-img-container" onclick="document.getElementById('nuevo-imagen').click()">
+                <i class="fas fa-camera" style="font-size: 2rem; color: #ccc;" id="icon-camera"></i>
+                <img id="preview-img" src="" alt="Preview">
+                <input type="file" id="nuevo-imagen" accept="image/*" style="display: none;" onchange="previsualizarImagen(event)">
+            </div>
+
+            <div class="form-group"><label>Nombre</label><input type="text" id="nuevo-nombre" placeholder="Ej. Bici Eléctrica 01"></div>
+            <div class="form-row">
+                <div class="form-group"><label>Precio por minuto (COP)</label><input type="number" id="nuevo-precio" placeholder="500" min="1"></div>
+                <div class="form-group"><label>Disponibles</label><input type="number" id="nuevo-disponibles" placeholder="5" min="1"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Batería (%)</label><input type="number" id="nuevo-bateria" placeholder="100" max="100" min="0"></div>
+                <div class="form-group">
+                    <label>Sucursal asignada</label>
+                    <select id="nuevo-sucursal"><option value="">Cargando sucursales...</option></select>
+                </div>
+            </div>
+            <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">Coordenadas GPS del vehículo:</p>
+                <p id="gps-status" style="font-size: 0.9rem; color: #e65100; font-weight: bold;">Sin ubicación registrada</p>
+                <button class="btn btn-blue" onclick="obtenerGpsVehiculo()" style="margin-top: 10px; padding: 8px 15px; font-size: 0.85rem;">
+                    <i class="fas fa-map-marker-alt"></i> Obtener mi ubicación actual
+                </button>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="cerrarModalAgregarVehiculo()">Cancelar</button>
+                <button class="btn-save" onclick="guardarVehiculo()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDITAR VEHÍCULO -->
+    <div class="modal-overlay" id="modal-editar-vehiculo">
+        <div class="modal-box">
+            <h3>Editar Vehículo</h3>
+            <input type="hidden" id="edit-vehiculo-id">
+            <div class="form-group"><label>Nombre</label><input type="text" id="edit-nombre"></div>
+            <div class="form-row">
+                <div class="form-group"><label>Precio por minuto (COP)</label><input type="number" id="edit-precio" min="1"></div>
+                <div class="form-group"><label>Disponibles</label><input type="number" id="edit-disponibles" min="1"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Batería (%)</label><input type="number" id="edit-bateria" max="100" min="0"></div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="cerrarModalEditarVehiculo()">Cancelar</button>
+                <button class="btn-save" onclick="actualizarVehiculo()">Actualizar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AGREGAR SUCURSAL -->
+    <div class="modal-overlay" id="modal-agregar-sucursal">
+        <div class="modal-box">
+            <h3>Nueva Sucursal</h3>
+            <div class="form-group"><label>Nombre de la Sucursal</label><input type="text" id="sucursal-nombre" placeholder="Ej. Sucursal Centro"></div>
+            <div class="form-group"><label>Dirección</label><input type="text" id="sucursal-direccion" placeholder="Ej. Calle 45 #12-34"></div>
+            <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">Coordenadas GPS de la sucursal:</p>
+                <p id="gps-status-sucursal" style="font-size: 0.9rem; color: #e65100; font-weight: bold;">Sin ubicación registrada</p>
+                <button class="btn btn-blue" onclick="obtenerGpsSucursal()" style="margin-top: 10px; padding: 8px 15px; font-size: 0.85rem;">
+                    <i class="fas fa-map-marker-alt"></i> Obtener ubicación GPS
+                </button>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="cerrarModalAgregarSucursal()">Cancelar</button>
+                <button class="btn-save" onclick="guardarSucursal()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ESCANEAR QR -->
+    <div class="modal-overlay" id="modal-escanear-qr">
+        <div class="modal-box">
+            <h3>Escanear Código QR</h3>
+            <p style="color: #666; font-size: 0.9rem; margin-bottom: 20px; text-align: center;">
+                Pide al cliente el código que aparece debajo de su QR y pégalo aquí.
+            </p>
+            <div class="form-group">
+                <label>Código QR</label>
+                <input type="text" id="input-codigo-qr" placeholder="Ej. ECO-A1B2C3" style="text-transform: uppercase;">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="cerrarModalEscanear()">Cancelar</button>
+                <button class="btn-save" onclick="procesarEscaneoQr()">Validar QR</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, apiFetch } from '../js/api.js';
+        import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+        let empresaActual = null;
+        let sucursalesCargadas = [];
+        let gpsVehiculoLat = null, gpsVehiculoLng = null;
+        let gpsSucursalLat = null, gpsSucursalLng = null;
+        let imagenBase64 = null; // 🔥 Variable para guardar la imagen
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) { window.location.href = 'index.html'; return; }
+            cargarEmpresa();
+        });
+
+        window.cambiarSeccion = (id, element) => {
+            document.querySelectorAll('.seccion').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.sidebar-menu li').forEach(m => m.classList.remove('active'));
+            document.getElementById(`seccion-${id}`).classList.add('active');
+            if (element) element.classList.add('active');
+            const titles = { 'inicio': 'Panel de Empresa', 'vehiculos': 'Mis Vehículos', 'sucursales': 'Mis Sucursales', 'reservas': 'Reservas' };
+            document.getElementById('header-title').innerText = titles[id];
+        };
+
+        window.toggleDarkMode = () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            const icon = document.getElementById('icon-theme');
+            icon.classList.replace(isDark ? 'fa-moon' : 'fa-sun', isDark ? 'fa-sun' : 'fa-moon');
+        };
+
+        window.cerrarSesion = async () => {
+            if (confirm('¿Cerrar sesión?')) {
+                await signOut(auth);
+                localStorage.removeItem('usuarioLogueado');
+                window.location.href = 'index.html';
+            }
+        };
+
+        async function cargarEmpresa() {
+            try {
+                const resPerfil = await apiFetch('/api/empresa/perfil');
+                empresaActual = await resPerfil.json();
+                
+                document.getElementById('nombre-empresa').textContent = empresaActual.nombre || 'Mi Empresa';
+                document.getElementById('nombre-empresa-banner').textContent = empresaActual.nombre || 'Mi Empresa';
+                document.getElementById('avatar-inicial').textContent = (empresaActual.nombre || 'E').charAt(0).toUpperCase();
+
+                document.getElementById('tarifa-base').value = empresaActual.tarifa_base || 500;
+                document.getElementById('porcentaje-recargo').value = empresaActual.porcentaje_recargo || 20;
+
+                await actualizarTodo();
+            } catch (error) {
+                console.error("Error cargando empresa:", error);
+            }
+        }
+
+        window.guardarTarifas = async () => {
+            const tarifaBase = parseFloat(document.getElementById('tarifa-base').value);
+            const recargo = parseFloat(document.getElementById('porcentaje-recargo').value);
+
+            if (isNaN(tarifaBase) || isNaN(recargo)) { alert('Ingresa valores numéricos válidos.'); return; }
+
+            try {
+                await apiFetch('/api/empresa/tarifas', {
+                    method: 'PUT',
+                    body: JSON.stringify({ tarifa_base: tarifaBase, porcentaje_recargo: recargo })
+                });
+                alert('✅ Tarifas actualizadas correctamente.');
+            } catch (error) {
+                alert('❌ Error al guardar tarifas: ' + error.message);
+            }
+        };
+
+        async function actualizarTodo() {
+            await cargarVehiculos();
+            await cargarSucursales();
+            await cargarReservas();
+        }
+
+        async function cargarVehiculos() {
+            const cont = document.getElementById('lista-vehiculos-empresa');
+            try {
+                const res = await apiFetch('/api/empresa/vehiculos');
+                const vehiculos = await res.json();
+                document.getElementById('emp-vehiculos').innerText = vehiculos.length;
+
+                cont.innerHTML = vehiculos.length === 0 
+                    ? `<p style="text-align:center; color:#888; padding:20px;">No tienes vehículos registrados.</p>` 
+                    : '';
+                
+                vehiculos.forEach(v => {
+                    const imgHTML = v.imagen
+                        ? `<img src="${v.imagen}" style="width:100%; height:100%; object-fit:cover;">`
+                        : `<i class="fas fa-bicycle"></i>`;
+                    cont.innerHTML += `
+                        <div class="list-item">
+                            <div class="list-item-icon">${imgHTML}</div>
+                            <div class="list-item-info">
+                                <h4>${v.nombre}</h4>
+                                <p>Precio: $${v.precio_minuto || 0} COP/min | Sucursal: ${v.sucursal_nombre || 'Sin asignar'}</p>
+                                <p style="font-size: 0.75rem; color: #999;">Disponibles: ${v.disponibles || 0} | Batería: ${v.bateria || 0}%</p>
+                            </div>
+                            <div class="list-item-actions">
+                                <button class="btn-icon btn-edit" onclick="abrirModalEditarVehiculo('${v.id}', '${v.nombre}', ${v.precio_minuto || 500}, ${v.disponibles || 1}, ${v.bateria || 100})"><i class="fas fa-edit"></i></button>
+                                <button class="btn-icon btn-delete" onclick="eliminarVehiculo('${v.id}')"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>`;
+                });
+            } catch (error) {
+                cont.innerHTML = `<p style="color:red; text-align:center; padding:20px;">Error: ${error.message}</p>`;
+            }
+        }
+
+        async function cargarSucursales() {
+            const cont = document.getElementById('lista-sucursales');
+            try {
+                const res = await apiFetch('/api/empresa/sucursales');
+                sucursalesCargadas = await res.json();
+
+                cont.innerHTML = sucursalesCargadas.length === 0 
+                    ? `<p style="text-align:center; color:#888; padding:20px;">No tienes sucursales registradas.</p>` 
+                    : '';
+
+                sucursalesCargadas.forEach(s => {
+                    cont.innerHTML += `
+                        <div class="list-item">
+                            <div class="list-item-icon" style="background:#e3f2fd; color:#1e88e5;"><i class="fas fa-store"></i></div>
+                            <div class="list-item-info">
+                                <h4>${s.nombre}</h4>
+                                <p>${s.direccion}</p>
+                                <p style="font-size: 0.75rem; color: #999;">Lat: ${s.latitud}, Lng: ${s.longitud}</p>
+                            </div>
+                        </div>`;
+                });
+
+                const select = document.getElementById('nuevo-sucursal');
+                select.innerHTML = '<option value="">Selecciona una sucursal</option>';
+                sucursalesCargadas.forEach(s => {
+                    select.innerHTML += `<option value="${s.id}" data-nombre="${s.nombre}">${s.nombre}</option>`;
+                });
+
+            } catch (error) {
+                cont.innerHTML = `<p style="color:red; text-align:center; padding:20px;">Error: ${error.message}</p>`;
+            }
+        }
+
+        async function cargarReservas() {
+            const cont = document.getElementById('lista-reservas-empresa');
+            try {
+                const res = await apiFetch('/api/empresa/reservas');
+                const reservas = await res.json();
+
+                const activas = reservas.filter(r => r.estado === 'en_uso' || r.estado === 'pendiente_desbloqueo').length;
+                document.getElementById('emp-activos').innerText = activas;
+
+                cont.innerHTML = reservas.length === 0 
+                    ? `<p style="text-align:center; color:#888; padding:20px;">No tienes reservas.</p>` 
+                    : '';
+
+                reservas.sort((a, b) => new Date(b.fecha_hora_inicio || 0) - new Date(a.fecha_hora_inicio || 0));
+
+                reservas.forEach(r => {
+                    let botones = '';
+                    if (r.estado === 'en_uso') {
+                        botones = `<button class="btn btn-blue" onclick="accionReserva('${r.id}', 'devolver')">Devolver</button>`;
+                    }
+
+                    cont.innerHTML += `
+                        <div class="list-item">
+                            <div class="list-item-icon" style="background:#fff3e0; color:#f57c00;"><i class="fas fa-calendar-check"></i></div>
+                            <div class="list-item-info">
+                                <h4>${r.vehiculo_nombre || r.vehiculo_id}</h4>
+                                <p>Estado: <strong>${r.estado}</strong> | Inicio: ${r.fecha || '-'}</p>
+                                <p style="font-size: 0.75rem; color: #999;">Cliente: ${r.usuario_email || 'Desconocido'}</p>
+                            </div>
+                            <div style="text-align:right;">
+                                <strong style="color:#333; font-size: 1.1rem; display: block; margin-bottom: 5px;">$${r.costo_total || 0}</strong>
+                                ${botones}
+                            </div>
+                        </div>`;
+                });
+            } catch (error) {
+                cont.innerHTML = `<p style="color:red; text-align:center; padding:20px;">Error: ${error.message}</p>`;
+            }
+        }
+
+        window.accionReserva = async (id, accion) => {
+            if (!confirm(`¿Estás seguro de ${accion} esta reserva?`)) return;
+            try {
+                const res = await apiFetch(`/api/empresa/reservas/${id}/${accion}`, { method: 'POST' });
+                const data = await res.json();
+                
+                if (accion === 'devolver') {
+                    alert(`✅ Devolución registrada.\n\nMinutos reales: ${data.minutos_reales}\nHoras extra: ${data.horas_extra}\nCosto Total con recargo: $${data.costo_total}`);
+                }
+                await actualizarTodo();
+            } catch (error) {
+                alert(`❌ Error: ${error.message}`);
+            }
+        };
+
+        // 🔥 PREVISUALIZAR IMAGEN
+        window.previsualizarImagen = (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = document.getElementById('preview-img');
+                    const icon = document.getElementById('icon-camera');
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    icon.style.display = 'none';
+                    imagenBase64 = e.target.result; // Guardar para enviar
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // MODAL AGREGAR VEHÍCULO
+        window.abrirModalAgregarVehiculo = () => {
+            document.getElementById('nuevo-nombre').value = '';
+            document.getElementById('nuevo-precio').value = '';
+            document.getElementById('nuevo-disponibles').value = '';
+            document.getElementById('nuevo-bateria').value = '';
+            document.getElementById('gps-status').textContent = 'Sin ubicación registrada';
+            document.getElementById('preview-img').style.display = 'none';
+            document.getElementById('icon-camera').style.display = 'block';
+            imagenBase64 = null;
+            gpsVehiculoLat = null; gpsVehiculoLng = null;
+            document.getElementById('modal-agregar-vehiculo').classList.add('active');
+        };
+        window.cerrarModalAgregarVehiculo = () => document.getElementById('modal-agregar-vehiculo').classList.remove('active');
+
+        // MODAL EDITAR VEHÍCULO
+        window.abrirModalEditarVehiculo = (id, nombre, precio, disponibles, bateria) => {
+            document.getElementById('edit-vehiculo-id').value = id;
+            document.getElementById('edit-nombre').value = nombre;
+            document.getElementById('edit-precio').value = parseInt(precio);
+            document.getElementById('edit-disponibles').value = parseInt(disponibles);
+            document.getElementById('edit-bateria').value = parseInt(bateria);
+            document.getElementById('modal-editar-vehiculo').classList.add('active');
+        };
+        window.cerrarModalEditarVehiculo = () => document.getElementById('modal-editar-vehiculo').classList.remove('active');
+
+        // MODAL AGREGAR SUCURSAL
+        window.abrirModalAgregarSucursal = () => {
+            document.getElementById('sucursal-nombre').value = '';
+            document.getElementById('sucursal-direccion').value = '';
+            document.getElementById('gps-status-sucursal').textContent = 'Sin ubicación registrada';
+            gpsSucursalLat = null; gpsSucursalLng = null;
+            document.getElementById('modal-agregar-sucursal').classList.add('active');
+        };
+        window.cerrarModalAgregarSucursal = () => document.getElementById('modal-agregar-sucursal').classList.remove('active');
+
+        // MODAL ESCANEAR
+        window.abrirModalEscanear = () => {
+            document.getElementById('input-codigo-qr').value = '';
+            document.getElementById('modal-escanear-qr').classList.add('active');
+        };
+        window.cerrarModalEscanear = () => document.getElementById('modal-escanear-qr').classList.remove('active');
+
+        // GPS
+        window.obtenerGpsVehiculo = () => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    gpsVehiculoLat = pos.coords.latitude;
+                    gpsVehiculoLng = pos.coords.longitude;
+                    document.getElementById('gps-status').textContent = `📍 Lat: ${gpsVehiculoLat.toFixed(5)}, Lng: ${gpsVehiculoLng.toFixed(5)}`;
+                    document.getElementById('gps-status').style.color = '#4CAF50';
+                }, err => alert('Error GPS: ' + err.message));
+            }
+        };
+
+        window.obtenerGpsSucursal = () => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    gpsSucursalLat = pos.coords.latitude;
+                    gpsSucursalLng = pos.coords.longitude;
+                    document.getElementById('gps-status-sucursal').textContent = `📍 Lat: ${gpsSucursalLat.toFixed(5)}, Lng: ${gpsSucursalLng.toFixed(5)}`;
+                    document.getElementById('gps-status-sucursal').style.color = '#4CAF50';
+                }, err => alert('Error GPS: ' + err.message));
+            }
+        };
+
+        // GUARDAR NUEVO VEHÍCULO
+        window.guardarVehiculo = async () => {
+            const nombre = document.getElementById('nuevo-nombre').value.trim();
+            const precio = document.getElementById('nuevo-precio').value;
+            const disponiblesStr = document.getElementById('nuevo-disponibles').value;
+            const bateriaStr = document.getElementById('nuevo-bateria').value;
+            const selectSucursal = document.getElementById('nuevo-sucursal');
+            const sucursalId = selectSucursal.value;
+            const sucursalNombre = selectSucursal.options[selectSucursal.selectedIndex]?.getAttribute('data-nombre');
+
+            if (!nombre || !disponiblesStr || !bateriaStr) {
+                alert('Completa los campos obligatorios (Nombre, Disponibles y Batería).');
+                return;
+            }
+            if (!sucursalId) {
+                alert('Debes seleccionar una sucursal.');
+                return;
+            }
+            if (!gpsVehiculoLat || !gpsVehiculoLng) {
+                alert('Debes obtener la ubicación GPS del vehículo.');
+                return;
+            }
+
+            const disponibles = parseInt(disponiblesStr, 10);
+            const bateria = parseInt(bateriaStr, 10);
+            if (isNaN(disponibles) || disponibles < 1) {
+                alert('⚠️ La cantidad disponible debe ser un número mayor a 0.');
+                return;
+            }
+
+            try {
+                await apiFetch('/api/empresa/vehiculos', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        nombre: nombre,
+                        precio_minuto: precio ? parseInt(precio, 10) : null,
+                        disponibles: disponibles,
+                        bateria: bateria,
+                        sucursal_id: sucursalId,
+                        sucursal_nombre: sucursalNombre,
+                        latitud: gpsVehiculoLat,
+                        longitud: gpsVehiculoLng,
+                        ubicacion: sucursalNombre,
+                        imagen: imagenBase64 // 🔥 Enviar la imagen
+                    })
+                });
+                alert('✅ Vehículo creado correctamente.');
+                cerrarModalAgregarVehiculo();
+                await actualizarTodo();
+            } catch (error) {
+                alert('❌ Error al crear vehículo: ' + error.message);
+            }
+        };
+
+        // ACTUALIZAR VEHÍCULO
+        window.actualizarVehiculo = async () => {
+            const id = document.getElementById('edit-vehiculo-id').value;
+            const nombre = document.getElementById('edit-nombre').value.trim();
+            const precio = document.getElementById('edit-precio').value;
+            const disponibles = document.getElementById('edit-disponibles').value;
+            const bateria = document.getElementById('edit-bateria').value;
+
+            if (!nombre || !precio || !disponibles || !bateria) {
+                alert('Completa todos los campos.');
+                return;
+            }
+
+            try {
+                await apiFetch(`/api/empresa/vehiculos/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        nombre: nombre,
+                        precio_minuto: parseInt(precio, 10),
+                        disponibles: parseInt(disponibles, 10),
+                        bateria: parseInt(bateria, 10)
+                    })
+                });
+                alert('✅ Vehículo actualizado.');
+                cerrarModalEditarVehiculo();
+                await cargarVehiculos();
+            } catch (error) {
+                alert('❌ Error al actualizar: ' + error.message);
+            }
+        };
+
+        // ELIMINAR VEHÍCULO
+        window.eliminarVehiculo = async (id) => {
+            if (!confirm('¿Estás seguro de eliminar este vehículo?')) return;
+            try {
+                await apiFetch(`/api/empresa/vehiculos/${id}`, { method: 'DELETE' });
+                alert('✅ Vehículo eliminado.');
+                await cargarVehiculos();
+            } catch (error) {
+                alert('❌ Error al eliminar: ' + error.message);
+            }
+        };
+
+        // GUARDAR SUCURSAL
+        window.guardarSucursal = async () => {
+            const nombre = document.getElementById('sucursal-nombre').value.trim();
+            const direccion = document.getElementById('sucursal-direccion').value.trim();
+
+            if (!nombre || !direccion) { alert('Completa todos los campos.'); return; }
+            if (!gpsSucursalLat || !gpsSucursalLng) { alert('Debes obtener la ubicación GPS.'); return; }
+
+            try {
+                await apiFetch('/api/empresa/sucursales', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        nombre: nombre,
+                        direccion: direccion,
+                        latitud: gpsSucursalLat,
+                        longitud: gpsSucursalLng
+                    })
+                });
+                alert('✅ Sucursal creada correctamente.');
+                cerrarModalAgregarSucursal();
+                await cargarSucursales();
+            } catch (error) {
+                alert('❌ Error al crear sucursal: ' + error.message);
+            }
+        };
+
+        // PROCESAR ESCANEO
+        window.procesarEscaneoQr = async () => {
+            const codigo = document.getElementById('input-codigo-qr').value.trim().toUpperCase();
+            if (!codigo) { alert('Por favor, ingresa el código QR.'); return; }
+
+            try {
+                const res = await apiFetch('/api/empresa/reservas/escanear-qr', {
+                    method: 'POST',
+                    body: JSON.stringify({ codigo_qr: codigo })
+                });
+                const data = await res.json();
+                alert('✅ ' + data.mensaje);
+                cerrarModalEscanear();
+                await actualizarTodo();
+            } catch (error) {
+                alert('❌ Error al escanear: ' + error.message);
+            }
+        };
+    </script>
+</body>
+</html>
