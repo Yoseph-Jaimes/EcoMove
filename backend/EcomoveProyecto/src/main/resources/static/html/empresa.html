@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoMove - Modo Empresa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Usa el mismo CSS de tu formulario empresa.html */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f4f6f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .empresa-container { background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 650px; padding: 40px; }
+        .header-form { text-align: center; margin-bottom: 30px; }
+        .header-form i { font-size: 3.5rem; color: #4CAF50; margin-bottom: 15px; }
+        .header-form h2 { font-size: 1.8rem; color: #333; margin-bottom: 10px; }
+        .header-form p { color: #888; font-size: 0.95rem; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .input-group { position: relative; }
+        .input-group i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #4CAF50; font-size: 1.1rem; }
+        .input-group input { width: 100%; padding: 15px 15px 15px 45px; border: 1px solid #ddd; border-radius: 10px; font-size: 0.95rem; outline: none; transition: 0.2s; }
+        .input-group input:focus { border-color: #4CAF50; box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1); }
+        .docs-section { margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
+        .docs-section h3 { font-size: 1.1rem; color: #333; margin-bottom: 15px; }
+        .doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .doc-box { border: 2px dashed #ccc; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: 0.2s; position: relative; background: #fafafa; }
+        .doc-box:hover { border-color: #4CAF50; background: #f0fdf4; }
+        .doc-box.success { border-color: #4CAF50; background: #e8f5e9; }
+        .doc-box i { font-size: 2rem; color: #4CAF50; margin-bottom: 10px; }
+        .doc-box p { color: #666; font-size: 0.9rem; font-weight: 500; }
+        .doc-box small { color: #aaa; font-size: 0.75rem; display: block; margin-top: 5px; }
+        .file-name { display: none; font-size: 0.8rem; color: #4CAF50; font-weight: bold; margin-top: 10px; word-break: break-all; }
+        .doc-box.success .file-name { display: block; }
+        input[type="file"] { display: none; }
+        .btn-submit { background-color: #4CAF50; color: white; border: none; width: 100%; padding: 16px; border-radius: 12px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 20px; transition: 0.2s; }
+        .btn-submit:hover { background-color: #43a047; }
+        .btn-volver { display: block; text-align: center; margin-top: 15px; color: #888; text-decoration: none; font-size: 0.9rem; }
+        .btn-volver:hover { color: #4CAF50; }
+        @media (max-width: 600px) { .form-grid, .doc-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="empresa-container">
+        <div class="header-form">
+            <i class="fas fa-briefcase"></i>
+            <h2>Conviértete en arrendador</h2>
+            <p>Registra tu empresa y comienza a alquilar tus vehículos</p>
+        </div>
+
+        <form id="form-empresa">
+            <div class="form-grid">
+                <div class="input-group"><i class="fas fa-building"></i><input type="text" id="empresa-nombre" placeholder="Nombre de la empresa" required></div>
+                <div class="input-group"><i class="fas fa-hashtag"></i><input type="text" id="empresa-nit" placeholder="NIT" required></div>
+                <div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="empresa-email" placeholder="Correo electrónico" required></div>
+                <div class="input-group"><i class="fas fa-phone"></i><input type="tel" id="empresa-telefono" placeholder="Teléfono" required></div>
+            </div>
+            <div class="input-group"><i class="fas fa-map-marker-alt"></i><input type="text" id="empresa-direccion" placeholder="Dirección" required></div>
+
+            <div class="docs-section">
+                <h3>Documentos requeridos (Obligatorios)</h3>
+                <div class="doc-grid">
+                    <div class="doc-box" id="box-identidad" onclick="document.getElementById('file-identidad').click()">
+                        <i class="fas fa-id-card"></i><p>Documento de Identidad</p><small>Cédula del representante</small>
+                        <div class="file-name" id="name-identidad">Archivo cargado</div>
+                        <input type="file" id="file-identidad" onchange="actualizarArchivo(this, 'identidad')">
+                    </div>
+                    <div class="doc-box" id="box-camara" onclick="document.getElementById('file-camara').click()">
+                        <i class="fas fa-file-contract"></i><p>Cámara de Comercio</p><small>Certificado de existencia</small>
+                        <div class="file-name" id="name-camara">Archivo cargado</div>
+                        <input type="file" id="file-camara" onchange="actualizarArchivo(this, 'camara')">
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn-submit">Enviar solicitud</button>
+            <a href="home.html" class="btn-volver">Volver al inicio</a>
+        </form>
+    </div>
+
+    <script>
+        let archivoIdentidad = null;
+        let archivoCamara = null;
+
+        function actualizarArchivo(input, tipo) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const box = document.getElementById(`box-${tipo}`);
+                const nameDiv = document.getElementById(`name-${tipo}`);
+                box.classList.add('success');
+                nameDiv.textContent = file.name;
+                
+                if (tipo === 'identidad') archivoIdentidad = file.name;
+                if (tipo === 'camara') archivoCamara = file.name;
+            }
+        }
+
+        document.getElementById('form-empresa').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (!archivoIdentidad || !archivoCamara) {
+                alert('⚠️ Debes subir el Documento de Identidad y la Cámara de Comercio.');
+                return;
+            }
+
+            const nuevaEmpresa = {
+                id: Date.now(),
+                nombre_empresa: document.getElementById('empresa-nombre').value,
+                nit: document.getElementById('empresa-nit').value,
+                email: document.getElementById('empresa-email').value,
+                telefono: document.getElementById('empresa-telefono').value,
+                direccion: document.getElementById('empresa-direccion').value,
+                doc_identidad_nombre: archivoIdentidad,
+                doc_camara_nombre: archivoCamara
+            };
+
+            // Guardamos en LocalStorage simulando la base de datos
+            let solicitudes = JSON.parse(localStorage.getItem('solicitudes_empresa')) || [];
+            solicitudes.push(nuevaEmpresa);
+            localStorage.setItem('solicitudes_empresa', JSON.stringify(solicitudes));
+
+            alert('✅ ¡Solicitud enviada con éxito!\nEspera la aprobación del administrador.');
+            window.location.href = 'home.html';
+        });
+    </script>
+</body>
+</html>

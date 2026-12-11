@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoMove - Alquilar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f4f6f9; min-height: 100vh; padding: 30px; display: flex; justify-content: center; align-items: center; }
+
+        .alquiler-container { max-width: 600px; width: 100%; background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .alquiler-header { background-color: #4CAF50; padding: 20px; color: white; display: flex; align-items: center; gap: 15px; }
+        .alquiler-header i { font-size: 1.5rem; cursor: pointer; }
+        .alquiler-header h2 { font-size: 1.2rem; }
+
+        .alquiler-body { padding: 30px; }
+        .alquiler-top { text-align: center; margin-bottom: 25px; }
+        .alquiler-top h1 { font-size: 2rem; color: #333; margin-bottom: 5px; }
+        .info-card { background: #f9f9f9; border-radius: 12px; padding: 20px; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; }
+        .info-icon { font-size: 1.5rem; color: #4CAF50; width: 30px; text-align: center; }
+        .tiempo-title { font-size: 1.1rem; color: #333; font-weight: bold; margin: 25px 0 15px 0; }
+        
+        .tiempo-selector { display: flex; align-items: center; justify-content: center; gap: 30px; margin-bottom: 10px; }
+        .btn-tiempo { background: white; border: 2px solid #4CAF50; color: #4CAF50; width: 50px; height: 50px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; }
+        .btn-tiempo:hover { background: #4CAF50; color: white; }
+        .tiempo-valor { font-size: 2.5rem; font-weight: bold; color: #333; width: 80px; text-align: center; }
+        
+        .tiempo-limites { display: flex; justify-content: space-between; color: #888; font-size: 0.85rem; margin-bottom: 30px; }
+        .costo-footer { background: #e8f5e9; padding: 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border: 1px solid #c8e6c9; }
+        .costo-footer span:first-child { font-size: 1.1rem; font-weight: bold; color: #333; }
+        .costo-footer span:last-child { font-size: 1.5rem; font-weight: bold; color: #4CAF50; }
+        .btn-confirmar { background-color: #4CAF50; color: white; border: none; width: 100%; padding: 18px; border-radius: 12px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-confirmar:hover { background-color: #43a047; }
+        .btn-confirmar:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        /* FECHA Y HORA */
+        .fecha-hora-container { display: flex; gap: 10px; margin-bottom: 10px; }
+        .fecha-hora-box { flex: 1; background: #f9f9f9; padding: 12px; border-radius: 8px; border: 1px solid #ddd; }
+        .fecha-hora-box label { font-size: 0.8rem; color: #888; display: block; margin-bottom: 5px; font-weight: bold; }
+        .fecha-hora-box input { width: 100%; border: none; background: transparent; outline: none; font-size: 0.95rem; font-family: inherit; color: #333; }
+        .aviso-fecha { font-size: 0.8rem; color: #888; margin-bottom: 20px; }
+
+        /* MODAL QR Y RESUMEN */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 3000; justify-content: center; align-items: center; padding: 20px; }
+        .modal-box { background: white; border-radius: 20px; width: 100%; max-width: 450px; padding: 30px; text-align: center; max-height: 90vh; overflow-y: auto; }
+        .modal-box h3 { color: #333; margin-bottom: 10px; font-size: 1.5rem; }
+        .modal-subtitle { color: #666; font-size: 0.9rem; margin-bottom: 20px; }
+        
+        .qr-container { display: flex; justify-content: center; margin-bottom: 15px; }
+        .qr-box { padding: 15px; border: 2px dashed #4CAF50; border-radius: 10px; background: white; }
+        
+        .resumen-card { background: #f9f9f9; border-radius: 12px; padding: 20px; text-align: left; margin-bottom: 20px; margin-top: 20px; }
+        .resumen-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .resumen-item:last-child { border-bottom: none; }
+        .resumen-info { display: flex; align-items: center; gap: 10px; color: #666; font-size: 0.9rem; }
+        .resumen-info i { color: #4CAF50; width: 20px; text-align: center; }
+        .resumen-valor { font-weight: bold; color: #333; font-size: 0.95rem; }
+
+        .aviso-tiempo { background: #fff3e0; border: 1px solid #ffb74d; border-radius: 10px; padding: 15px; text-align: left; margin-bottom: 20px; }
+        .aviso-tiempo p { font-size: 12px; color: #e65100; display: flex; gap: 8px; }
+        
+        .btn-cerrar { background: #eee; color: #333; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="alquiler-container">
+        <div class="alquiler-header">
+            <i class="fas fa-arrow-left" onclick="window.location.href='home_cliente.html'"></i>
+            <h2>Alquilar <span id="header-vehiculo-nombre">Vehículo</span></h2>
+        </div>
+        <div class="alquiler-body">
+            <div class="alquiler-top">
+                <h1 id="nombre-vehiculo">Cargando...</h1>
+            </div>
+
+            <div class="info-card">
+                <i class="fas fa-battery-full info-icon"></i>
+                <div style="flex: 1;">
+                    <h4 style="font-size: 1rem; color: #333; margin-bottom: 5px;">Batería</h4>
+                    <div style="width: 100%; height: 10px; background: #e0e0e0; border-radius: 5px; margin-top: 8px; overflow: hidden;">
+                        <div id="bateria-fill" style="height: 100%; background: #4CAF50; width: 0%; border-radius: 5px;"></div>
+                    </div>
+                </div>
+                <span style="color: #4CAF50; font-weight: bold;" id="bateria-valor">0%</span>
+            </div>
+
+            <div class="info-card">
+                <i class="fas fa-dollar-sign info-icon"></i>
+                <div>
+                    <h4 style="font-size: 1rem; color: #333; margin-bottom: 5px;">Tarifa</h4>
+                    <p style="color: #666; font-size: 0.95rem;">$<span id="precio-vehiculo">0</span> COP por minuto</p>
+                </div>
+            </div>
+
+            <!-- FECHA Y HORA -->
+            <h4 class="tiempo-title">¿Cuándo quieres iniciar?</h4>
+            <div class="fecha-hora-container">
+                <div class="fecha-hora-box">
+                    <label>Fecha</label>
+                    <input type="date" id="fecha-inicio">
+                </div>
+                <div class="fecha-hora-box">
+                    <label>Hora</label>
+                    <input type="time" id="hora-inicio">
+                </div>
+            </div>
+            <p class="aviso-fecha">Recuerda: debes reservar con al menos 1 hora de anticipación.</p>
+
+            <h4 class="tiempo-title">Tiempo de Uso</h4>
+            <div class="tiempo-selector">
+                <button class="btn-tiempo" onclick="cambiarTiempo(-15)"><i class="fas fa-minus"></i></button>
+                <div class="tiempo-valor" id="tiempo-seleccionado">30</div>
+                <button class="btn-tiempo" onclick="cambiarTiempo(15)"><i class="fas fa-plus"></i></button>
+            </div>
+            <div class="tiempo-limites"><span>Mínimo 15 min</span><span>Máximo 120 min</span></div>
+
+            <div class="costo-footer">
+                <span>Costo Estimado:</span>
+                <span id="costo-total">$0 COP</span>
+            </div>
+            <button class="btn-confirmar" onclick="mostrarModal()">Alquilar Vehículo</button>
+        </div>
+    </div>
+
+    <!-- MODAL QR + RESUMEN -->
+    <div class="modal-overlay" id="modal-qr">
+        <div class="modal-box">
+            <h3>¡Vehículo Alquilado!</h3>
+            <p class="modal-subtitle">Muestra este código QR a la empresa para desbloquear el vehículo.</p>
+            
+            <div class="qr-container">
+                <div class="qr-box" id="qrcode"></div>
+            </div>
+            <p style="color:#888; font-size:0.85rem; margin-bottom:10px;">Código: <strong id="codigo-qr"></strong></p>
+
+            <div class="resumen-card">
+                <div class="resumen-item">
+                    <div class="resumen-info"><i class="fas fa-bicycle"></i> Vehículo</div>
+                    <div class="resumen-valor" id="resumen-vehiculo">-</div>
+                </div>
+                <div class="resumen-item">
+                    <div class="resumen-info"><i class="fas fa-stopwatch"></i> Tiempo</div>
+                    <div class="resumen-valor" id="resumen-tiempo">-</div>
+                </div>
+                <div class="resumen-item">
+                    <div class="resumen-info"><i class="fas fa-map-marker-alt"></i> Ubicación</div>
+                    <div class="resumen-valor" id="resumen-ubicacion">-</div>
+                </div>
+                <div class="resumen-item">
+                    <div class="resumen-info"><i class="fas fa-calendar-alt"></i> Inicio</div>
+                    <div class="resumen-valor" id="resumen-fecha">-</div>
+                </div>
+                <div class="resumen-item">
+                    <div class="resumen-info"><i class="fas fa-dollar-sign"></i> Costo Total</div>
+                    <div class="resumen-valor" id="resumen-costo" style="color: #4CAF50;">-</div>
+                </div>
+            </div>
+
+            <div class="aviso-tiempo">
+                <p>
+                    <i class="fas fa-clock" style="margin-top: 2px;"></i>
+                    <span>La empresa podrá escanear este código desde 5 minutos antes de la hora de inicio hasta 10 minutos después. Pasado ese tiempo, la reserva se cancela automáticamente.</span>
+                </p>
+            </div>
+
+            <button class="btn-cerrar" onclick="window.location.href='home_cliente.html'">Volver al inicio</button>
+        </div>
+    </div>
+
+    <!-- LÓGICA -->
+    <script type="module">
+        import { auth, db } from '../js/api.js';
+        import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+        import { doc, getDoc, collection, addDoc, Timestamp, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const vehiculoId = urlParams.get('id');
+
+        let tiempoMinutos = 30;
+        let precioMinuto = 0;
+        let vehiculoData = null;
+
+        // Inicializar fecha y hora actuales + 1 hora por defecto
+        const ahora = new Date();
+        ahora.setHours(ahora.getHours() + 1); 
+        document.getElementById('fecha-inicio').value = ahora.toISOString().split('T')[0];
+        document.getElementById('hora-inicio').value = ahora.toTimeString().slice(0, 5);
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            await cargarVehiculo();
+        });
+
+        async function cargarVehiculo() {
+            try {
+                const snap = await getDoc(doc(db, 'vehiculos_empresa', vehiculoId));
+                if (!snap.exists()) throw new Error('Vehículo no encontrado');
+                vehiculoData = snap.data();
+
+                precioMinuto = vehiculoData.precio_minuto || 500;
+                document.getElementById('nombre-vehiculo').textContent = vehiculoData.nombre;
+                document.getElementById('header-vehiculo-nombre').textContent = vehiculoData.nombre;
+                document.getElementById('precio-vehiculo').textContent = precioMinuto;
+                document.getElementById('resumen-vehiculo').textContent = vehiculoData.nombre;
+
+                const bateria = vehiculoData.bateria || 0;
+                document.getElementById('bateria-valor').textContent = bateria + '%';
+                document.getElementById('bateria-fill').style.width = bateria + '%';
+
+                document.getElementById('resumen-ubicacion').textContent = vehiculoData.ubicacion || 'Bucaramanga';
+
+                const disponibles = vehiculoData.disponibles || 0;
+                const btnConfirmar = document.querySelector('.btn-confirmar');
+                
+                if (disponibles <= 0) {
+                    btnConfirmar.disabled = true;
+                    btnConfirmar.textContent = 'Sin disponibilidad';
+                    btnConfirmar.style.backgroundColor = '#ccc';
+                }
+
+                actualizarCosto();
+            } catch (error) {
+                console.error(error);
+                document.getElementById('nombre-vehiculo').textContent = 'Vehículo no disponible';
+            }
+        }
+
+        window.cambiarTiempo = (delta) => {
+            tiempoMinutos = Math.max(15, Math.min(120, tiempoMinutos + delta));
+            document.getElementById('tiempo-seleccionado').innerText = tiempoMinutos;
+            actualizarCosto();
+        };
+
+        function actualizarCosto() {
+            const costo = tiempoMinutos * precioMinuto;
+            document.getElementById('costo-total').innerText = `$${costo.toLocaleString('es-CO')} COP`;
+        }
+
+        window.mostrarModal = async () => {
+            try {
+                if (!vehiculoData) throw new Error('Vehículo no cargado');
+
+                // 1. Validar Fecha y Hora
+                const fechaStr = document.getElementById('fecha-inicio').value;
+                const horaStr = document.getElementById('hora-inicio').value;
+                if (!fechaStr || !horaStr) {
+                    alert('⚠️ Por favor, selecciona una fecha y hora de inicio.');
+                    return;
+                }
+
+                const fechaHoraInicio = new Date(`${fechaStr}T${horaStr}:00`);
+                const ahora = new Date();
+                
+                // Validación de 1 hora de anticipación (igual que Flutter)
+                if (fechaHoraInicio.getTime() - ahora.getTime() < 60 * 60 * 1000) {
+                    alert('⚠️ Debes reservar con al menos 1 hora de anticipación.');
+                    return;
+                }
+
+                const costo = tiempoMinutos * precioMinuto;
+                const codigoQR = 'ECO-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+
+                // 2. Transacción para evitar sobreventa
+                await runTransaction(db, async (transaction) => {
+                    const vehiculoRef = doc(db, 'vehiculos_empresa', vehiculoId);
+                    const vehiculoSnap = await transaction.get(vehiculoRef);
+                    
+                    if (!vehiculoSnap.exists()) throw new Error("El vehículo no existe.");
+                    
+                    const stockActual = vehiculoSnap.data().disponibles || 0;
+                    if (stockActual <= 0) {
+                        throw new Error("Lo sentimos, este vehículo ya no está disponible.");
+                    }
+
+                    // Restar stock y actualizar estado
+                    transaction.update(vehiculoRef, { 
+                        disponibles: stockActual - 1,
+                        estado: (stockActual - 1) > 0 ? 'disponible' : 'no_disponible'
+                    });
+
+                    // Crear reserva
+                    const nuevaReservaRef = doc(collection(db, 'reservas'));
+                    transaction.set(nuevaReservaRef, {
+                        usuario_id: auth.currentUser.uid,
+                        usuario_email: auth.currentUser.email,
+                        vehiculo_id: vehiculoId,
+                        vehiculo_nombre: vehiculoData.nombre,
+                        empresa_id: vehiculoData.empresa_id,
+                        tiempo_minutos: tiempoMinutos,
+                        costo_total: costo,
+                        tarifa_base: precioMinuto,
+                        porcentaje_recargo: vehiculoData.porcentaje_recargo || 20,
+                        ubicacion: vehiculoData.ubicacion || 'Bucaramanga',
+                        estado: 'pendiente_desbloqueo',
+                        fecha_hora_inicio: Timestamp.fromDate(fechaHoraInicio),
+                        fecha: fechaHoraInicio.toLocaleString('es-CO'),
+                        fecha_creacion: Timestamp.fromDate(new Date()),
+                        codigo_qr: codigoQR,
+                        nombre_empresa: vehiculoData.nombre_empresa
+                    });
+                });
+
+                // 3. Mostrar el Modal con el QR y el Resumen
+                document.getElementById('resumen-tiempo').textContent = `${tiempoMinutos} minutos`;
+                document.getElementById('resumen-fecha').textContent = fechaHoraInicio.toLocaleString('es-CO');
+                document.getElementById('resumen-costo').textContent = `$${costo.toLocaleString('es-CO')} COP`;
+                document.getElementById('codigo-qr').textContent = codigoQR;
+
+                document.getElementById('qrcode').innerHTML = '';
+                new QRCode(document.getElementById('qrcode'), {
+                    text: codigoQR,
+                    width: 180,
+                    height: 180,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+                
+                document.getElementById('modal-qr').style.display = 'flex';
+
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+                await cargarVehiculo(); // Refrescar stock si falló
+            }
+        };
+    </script>
+</body>
+</html>

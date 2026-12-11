@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoMove - Crear Cuenta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f4f6f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        
+        .container { background: white; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 100%; max-width: 900px; overflow: hidden; display: flex; flex-direction: column; }
+        
+        /* Cabecera verde */
+        .header { background-color: #4CAF50; padding: 20px 30px; display: flex; align-items: center; gap: 15px; color: white; }
+        .header i { font-size: 1.5rem; cursor: pointer; transition: 0.2s; }
+        .header i:hover { transform: scale(1.1); }
+        .header h2 { font-size: 1.4rem; font-weight: 500; }
+
+        /* Cuerpo del formulario */
+        .form-body { padding: 40px; display: flex; gap: 40px; }
+        
+        /* Columna Izquierda */
+        .side-info { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border-right: 1px solid #eee; padding-right: 40px; }
+        .side-info i { font-size: 8rem; color: #4CAF50; margin-bottom: 20px; }
+        .side-info h3 { font-size: 1.5rem; color: #333; margin-bottom: 10px; }
+        .side-info p { color: #888; font-size: 0.95rem; line-height: 1.5; }
+
+        /* Columna Derecha */
+        .form-fields { flex: 1.5; display: flex; flex-direction: column; }
+        
+        /* Grid para los inputs */
+        .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .input-full { grid-column: span 2; }
+        
+        /* Estilos de los inputs y contenedores */
+        .input-group { position: relative; }
+        
+        /* Todos los íconos dentro del input son absolutos */
+        .input-group i {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4CAF50;
+            font-size: 1.1rem;
+            z-index: 10;
+        }
+
+        /* El primer ícono (candado, usuario, etc.) va a la izquierda */
+        .input-group > i:first-child {
+            left: 15px;
+        }
+
+        /* El ícono del ojo va a la derecha y es clickeable */
+        .toggle-password {
+            right: 15px;
+            cursor: pointer;
+        }
+
+        /* Estilos del input */
+        .input-group input {
+            width: 100%;
+            padding: 15px 45px; /* 45px a la izquierda y derecha para los íconos */
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+            background: #fafafa;
+        }
+        .input-group input:focus { border-color: #4CAF50; background: white; box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1); }
+        
+        /* Ocultar íconos nativos del navegador para contraseñas */
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
+
+        .help-text { color: #888; font-size: 0.8rem; margin-bottom: 10px; display: block; }
+
+        /* Botón submit */
+        .btn-submit { width: 100%; padding: 16px; background: #4CAF50; color: white; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.2s; }
+        .btn-submit:hover { background: #43a047; }
+        
+        .link { display: block; text-align: center; margin-top: 15px; color: #666; text-decoration: none; font-size: 0.9rem; }
+        .link:hover { color: #4CAF50; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .form-body { flex-direction: column; padding: 20px; gap: 20px; }
+            .side-info { border-right: none; border-bottom: 1px solid #eee; padding-right: 0; padding-bottom: 20px; }
+            .side-info i { font-size: 5rem; }
+            .input-grid { grid-template-columns: 1fr; }
+            .input-full { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <i class="fas fa-arrow-left" onclick="window.location.href='index.html'"></i>
+            <h2>Crear Cuenta</h2>
+        </div>
+
+        <div class="form-body">
+            <div class="side-info">
+                <i class="fas fa-bicycle"></i>
+                <h3>Únete a EcoMove</h3>
+                <p>Regístrate para comenzar a moverte de forma sostenible.</p>
+            </div>
+
+            <form id="registroForm" class="form-fields">
+                <div class="input-grid">
+                    <div class="input-group input-full">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="nombre" placeholder="Nombre completo" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" id="identificacion" placeholder="Identificación" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" id="celular" placeholder="Celular" required>
+                    </div>
+
+                    <div class="input-group input-full">
+                        <i class="fas fa-home"></i>
+                        <input type="text" id="direccion" placeholder="Dirección" required>
+                    </div>
+
+                    <div class="input-group input-full">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" placeholder="Correo electrónico" required>
+                    </div>
+
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" placeholder="Contraseña" required>
+                        <i class="fas fa-eye-slash toggle-password" onclick="togglePassword('password', this)"></i>
+                    </div>
+                    
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="confirmPassword" placeholder="Confirmar contraseña" required>
+                        <i class="fas fa-eye-slash toggle-password" onclick="togglePassword('confirmPassword', this)"></i>
+                    </div>
+                </div>
+                
+                <span class="help-text">La contraseña debe tener al menos 6 caracteres.</span>
+
+                <button type="submit" class="btn-submit">Crear mi cuenta</button>
+                <a href="index.html" class="link">¿Ya tienes cuenta? Inicia sesión</a>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/registro.js" type="module"></script>
+</body>
+</html>
