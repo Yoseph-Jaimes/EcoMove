@@ -1,19 +1,14 @@
 
-FROM maven:3.9.9-eclipse-temurin-17 AS build
+server.port=${PORT:8081}
 
-WORKDIR /app
+firebase.project-id=ecomove-b649f
+firebase.credentials-path=serviceAccountKey.json
 
-COPY pom.xml .
-COPY src ./src
+cors.allowed-origins=http://localhost:5500,http://127.0.0.1:5500,http://localhost:3000,http://localhost:5173
 
-RUN mvn clean package -DskipTests
+logging.level.uts.edu.dae=DEBUG
+logging.level.org.springframework.security=INFO
 
-FROM eclipse-temurin:17-jre
+spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
 
-WORKDIR /app
-
-COPY --from=build /app/target/backend-cliente-0.0.1-SNAPSHOT.jar app.jar
-
-EXPOSE 8081
-
-ENTRYPOINT ["java", "-jar", "app.jar"]
+spring.devtools.restart.enabled=false
