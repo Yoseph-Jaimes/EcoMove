@@ -15,7 +15,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         const cred = await signInWithEmailAndPassword(auth, email, password);
         const token = await cred.user.getIdToken();
 
-        const res = await fetch('http://localhost:8081/api/usuarios/perfil', {
+        const res = await fetch('/api/usuarios/perfil', {
             headers: { 'Authorization': `Bearer ${token}` }
         });
 
