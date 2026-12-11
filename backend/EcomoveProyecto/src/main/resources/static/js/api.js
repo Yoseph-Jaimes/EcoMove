@@ -7,7 +7,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-const API_URL = 'http://localhost:8081';
+const API_URL = '';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBamv1nq9xvSShK7TuP3RrI84X_3gxaAZI",
