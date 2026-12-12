@@ -358,7 +358,7 @@
                 menuEmpresa.style.display = 'none';
                 menuPanelEmpresa.style.display = 'flex';
                 try {
-                    const res = await fetch('http://localhost:8081/api/empresa/perfil', { headers: { 'Authorization': `Bearer ${await user.getIdToken()}` } });
+                    const res = await fetch('/api/empresa/perfil', { headers: { 'Authorization': `Bearer ${await user.getIdToken()}` } });
                     if (res.ok) { miEmpresaId = (await res.json()).id; }
                 } catch (e) { console.error(e); }
             } else {
