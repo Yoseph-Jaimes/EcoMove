@@ -33,13 +33,12 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
         http
-            // Desactivar CSRF porque utilizamos autenticación mediante tokens
             .csrf(AbstractHttpConfigurer::disable)
 
-            // Configuración CORS
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            .cors(cors ->
+                cors.configurationSource(corsConfigurationSource())
+            )
 
-            // Aplicación sin sesiones de servidor
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
@@ -47,18 +46,26 @@ public class SecurityConfig {
             .httpBasic(AbstractHttpConfigurer::disable)
             .formLogin(AbstractHttpConfigurer::disable)
 
-            // Reglas de autorización
             .authorizeHttpRequests(auth -> auth
 
-                // Archivos principales del frontend
+                // Permitir cargar todas las páginas HTML del frontend
                 .requestMatchers(
                     "/",
-                    "/index.html",
-                    "/admin.html",
-                    "/favicon.ico"
+                    "/*.html",
+                    "/*.css",
+                    "/*.js",
+                    "/*.ico",
+                    "/*.png",
+                    "/*.jpg",
+                    "/*.jpeg",
+                    "/*.svg",
+                    "/*.webp",
+                    "/*.json",
+                    "/*.woff",
+                    "/*.woff2"
                 ).permitAll()
 
-                // Recursos estáticos
+                // Permitir carpetas de recursos estáticos
                 .requestMatchers(
                     "/css/**",
                     "/js/**",
@@ -66,33 +73,34 @@ public class SecurityConfig {
                     "/img/**",
                     "/assets/**",
                     "/fonts/**",
+                    "/icons/**",
                     "/webjars/**"
                 ).permitAll()
 
-                // Archivos públicos y salud del servicio
+                // API públicas
                 .requestMatchers(
                     "/api/public/**",
                     "/actuator/health"
                 ).permitAll()
 
-                // Permitir solicitudes previas de CORS
+                // CORS
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // Administración: solamente ADMIN
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                // API de administración protegida
+                .requestMatchers("/api/admin/**")
+                    .hasRole("ADMIN")
 
-                // Empresas: EMPRESA o ADMIN
+                // API de empresas protegida
                 .requestMatchers("/api/empresa/**")
                     .hasAnyRole("EMPRESA", "ADMIN")
 
-                // Las demás API requieren autenticación
+                // Otras API requieren autenticación
                 .requestMatchers("/api/**").authenticated()
 
                 // Bloquear cualquier otra ruta
                 .anyRequest().denyAll()
             )
 
-            // Filtro de autenticación Firebase
             .addFilterBefore(
                 firebaseAuthFilter,
                 UsernamePasswordAuthenticationFilter.class
