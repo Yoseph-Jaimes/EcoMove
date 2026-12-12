@@ -31,61 +31,103 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
         http
+            // Desactivar CSRF porque utilizamos autenticación mediante tokens
             .csrf(AbstractHttpConfigurer::disable)
+
+            // Configuración CORS
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+            // Aplicación sin sesiones de servidor
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+
             .httpBasic(AbstractHttpConfigurer::disable)
             .formLogin(AbstractHttpConfigurer::disable)
 
+            // Reglas de autorización
             .authorizeHttpRequests(auth -> auth
 
-                // Frontend público
+                // Archivos principales del frontend
                 .requestMatchers(
                     "/",
                     "/index.html",
-                    "/favicon.ico",
-                    "/css/**",
-                    "/js/**",
-                    "/assets/**",
-                    "/images/**",
-                    "/fonts/**"
+                    "/admin.html",
+                    "/favicon.ico"
                 ).permitAll()
 
-                // API pública
-                .requestMatchers("/api/public/**", "/actuator/health").permitAll()
+                // Recursos estáticos
+                .requestMatchers(
+                    "/css/**",
+                    "/js/**",
+                    "/images/**",
+                    "/img/**",
+                    "/assets/**",
+                    "/fonts/**",
+                    "/webjars/**"
+                ).permitAll()
 
-                // Solicitudes OPTIONS
+                // Archivos públicos y salud del servicio
+                .requestMatchers(
+                    "/api/public/**",
+                    "/actuator/health"
+                ).permitAll()
+
+                // Permitir solicitudes previas de CORS
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // API administrativa
+                // Administración: solamente ADMIN
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
-                // API de empresas
-                .requestMatchers("/api/empresa/**").hasAnyRole("EMPRESA", "ADMIN")
+                // Empresas: EMPRESA o ADMIN
+                .requestMatchers("/api/empresa/**")
+                    .hasAnyRole("EMPRESA", "ADMIN")
 
-                // Resto de API requiere autenticación
+                // Las demás API requieren autenticación
                 .requestMatchers("/api/**").authenticated()
 
-                // Cualquier otra ruta queda bloqueada
+                // Bloquear cualquier otra ruta
                 .anyRequest().denyAll()
             )
 
-            .addFilterBefore(firebaseAuthFilter, UsernamePasswordAuthenticationFilter.class);
+            // Filtro de autenticación Firebase
+            .addFilterBefore(
+                firebaseAuthFilter,
+                UsernamePasswordAuthenticationFilter.class
+            );
 
         return http.build();
     }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOrigins(Arrays.asList(allowedOrigins.split(",")));
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
+        config.setAllowedOrigins(
+            Arrays.asList(allowedOrigins.split(","))
+        );
+
+        config.setAllowedMethods(
+            List.of(
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "PATCH",
+                "OPTIONS"
+            )
+        );
+
         config.setAllowedHeaders(List.of("*"));
+
         config.setAllowCredentials(true);
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource source =
+            new UrlBasedCorsConfigurationSource();
+
         source.registerCorsConfiguration("/**", config);
 
         return source;
